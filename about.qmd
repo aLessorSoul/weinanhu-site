@@ -2,23 +2,6 @@
 title: "About"
 ---
 
-## Background
+I am a predoctoral researcher in Marketing at INSEAD. My research focuses on consumer choice, digital platforms, and quantitative methods.
 
-I am currently based at INSEAD, Fontainebleau campus, working as a predoc on projects spanning quantitative marketing and digital platforms. My training combines a data-science / machine-learning foundation with growing expertise in modeling.
-
-## Education
-
-- INSEAD predoc
-- University of Rochester
-- Hong Kong Polytechnic University
-
-## Experience
-
-- Data Scientist
-
-## Skills
-
-- **Languages**: Python, R, SQL
-- **Methods**: structural estimation, discrete choice, Bayesian inference, applied ML
-- **Tooling**: claude code!
-
+Previously, I studied at the University of Rochester and Hong Kong Polytechnic University and worked as a data scientist.

@@ -6,7 +6,7 @@ project:
 
 website:
   title: "Weinan Hu"
-  description: "Personal academic website of Weinan Hu."
+  description: "Weinan Hu studies consumer choice and digital markets."
   site-url: https://weinan.hu
   navbar:
     left:

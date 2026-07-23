@@ -7,16 +7,18 @@ about:
   image-width: 14em
 ---
 
-I am a researcher in **quantitative marketing**. I am preparing to apply for a PhD in 2027.
+I study how consumers discover, evaluate, and engage with products and information in digital markets. I am currently a predoctoral researcher in Marketing at INSEAD.
 
-## Interests
+## Work in Progress
 
-- Structural models of consumer choice and search
-- Large Language Models and Recommender systems nudging effect.
-- Empirical analysis of online platforms (advertising, misinformation)
+### [Advertising and Misinformation](research/advertising-and-misinformation.qmd)
 
-## Currently
+How programmatic advertising markets allocate and monetize attention on low-credibility news sites.
 
-- Predoc at INSEAD marketing area
+### [Voice, Emotion, and Clinical Outcomes](research/voice-emotion.qmd)
 
-See [Research](research/index.qmd) for more.
+Whether vocal affect contains predictive information beyond what patients say.
+
+### [Match Value and Product Success](research/match-value.qmd)
+
+Separating broad product quality from heterogeneous consumer–product fit using adoption and engagement.

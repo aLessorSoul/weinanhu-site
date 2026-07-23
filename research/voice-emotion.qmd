@@ -1,0 +1,9 @@
+---
+title: "Voice, Emotion, and Clinical Outcomes"
+description: "Whether vocal affect contains predictive information beyond what patients say."
+order: 2
+---
+
+*Work in progress.*
+
+This project studies whether vocal affect contains predictive information beyond what patients say.

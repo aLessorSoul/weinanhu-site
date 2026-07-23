@@ -1,0 +1,9 @@
+---
+title: "Advertising and Misinformation"
+description: "How programmatic advertising markets allocate and monetize attention on low-credibility news sites."
+order: 1
+---
+
+*Work in progress.*
+
+This project studies how programmatic advertising markets allocate and monetize attention on low-credibility news sites.

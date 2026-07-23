@@ -1,0 +1,9 @@
+---
+title: "Match Value and Product Success"
+description: "Separating broad product quality from heterogeneous consumer–product fit using adoption and engagement."
+order: 3
+---
+
+*Work in progress.*
+
+This project uses adoption and engagement to separate broad product quality from heterogeneous consumer–product fit.
