@@ -4,7 +4,7 @@ import {mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs
 import {join} from 'node:path';
 import {buildPages} from './_build-pages.mjs';
 
-test('public and private editions share professional content but keep separate navigation and search',t=>{
+test('academic-only builds and private previews keep separate navigation and search',t=>{
   const dir=mkdtempSync('/tmp/weinan-test-');
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const site=join(dir,'site'),preview=join(dir,'public');
@@ -56,6 +56,37 @@ test('public and private editions share professional content but keep separate n
   assert.equal(entries.find(item=>item.id===1).zh,'新名');
   assert.ok(entries.find(item=>item.id===1).aliases.includes('旧名1'));
   for(const lang of ['en','zh'])assert.ok(entries.some(item=>item.href==='/writings/?lang='+lang+'#the-fuge'));
+});
+
+test('the published reader keeps academic indexing and loads the approved edition only',
+  {skip:!process.env.PUBLISHED_READER},t=>{
+  const dir=mkdtempSync('/tmp/weinan-edition-');
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  buildPages(dir,undefined,undefined,process.env.PUBLISHED_READER);
+  const read=name=>readFileSync(join(dir,name),'utf8');
+  for(const name of ['index.html','cv/index.html','research/index.html']){
+    assert.match(read(name),/data-entry="zh"/);
+    assert.doesNotMatch(read(name),/noindex/);
+  }
+  assert.match(read('writings/index.html'),/noindex,nofollow,nosnippet,noimageindex/);
+  assert.doesNotMatch(read('sitemap.xml'),/writings|photos/);
+  assert.ok(JSON.parse(read('search.json')).some(row=>row.id===352&&row.zh==='存在'));
+  const catalog=read('writings/catalog.js');
+  assert.doesNotMatch(catalog,/"(?:lines|enLines)":/);
+  const entries=readdirSync(join(dir,'writings/entries'));
+  const photos=new Set([JSON.parse(catalog.match(/^const graphPhoto = (.*);$/m)[1]).url]);
+  const ids=new Set();
+  for(const name of entries){
+    const text=read('writings/entries/'+name);
+    assert.doesNotMatch(text,/待核/);
+    const {parts,photo}=JSON.parse(text);
+    for(const id of Object.keys(parts))ids.add(id);
+    photos.add(photo.url);
+  }
+  assert.equal(ids.size,162);
+  assert.ok(!ids.has('201')&&!ids.has('71'));
+  assert.equal(entries.length,312);
+  assert.deepEqual(new Set(readdirSync(join(dir,'writings/photos'))),photos);
 });
 
 test('crawlers can read academic pages and the reader noindex, without fetching content',t=>{

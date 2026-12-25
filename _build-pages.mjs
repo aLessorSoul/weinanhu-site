@@ -1,8 +1,10 @@
-// Both editions use the same page templates. Only the private builder supplies a book.
+// Only the local preview reads manuscripts. The public reader uses reviewed exports.
 import {readFileSync,writeFileSync,copyFileSync,mkdirSync,existsSync,realpathSync,readdirSync,lstatSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import readingTitles from './writings/titles.js';
 
 const load=path=>readFileSync(path,'utf8');
 const plain=s=>s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
@@ -12,8 +14,38 @@ const pages=[
   {path:'cv/index',href:'/cv/',aliases:['CV','resume','简历']}
 ];
 
-export function buildPages(out,book,titles){
+// Pin the catalog, per-language texts and displayed WebPs as a single edition.
+// Never import or execute a script from the deployment branch.
+function copyEdition(source,destination){
+  const hash=createHash('sha256');
+  const files=['catalog.js'];
+  for(const [dir,pattern] of [
+    ['entries',/^[a-z0-9-]+\.(zh|en)\.json$/],
+    ['photos',/^[a-f0-9-]{36}\.webp$/]
+  ]){
+    const path=join(source,dir);
+    assert(lstatSync(path).isDirectory());
+    for(const name of readdirSync(path).sort()){
+      assert(pattern.test(name),'Unexpected reader asset');
+      files.push(dir+'/'+name);
+    }
+  }
+  const data=files.map(name=>{
+    const path=join(source,name);
+    assert(lstatSync(path).isFile());
+    const bytes=readFileSync(path);
+    hash.update(name+'\0'+createHash('sha256').update(bytes).digest('hex')+'\n');
+    return bytes;
+  });
+  assert.equal(hash.digest('hex'),'d01534884464053dd986a6be8ae40b1c876063ac48f75cb88532f3fd1056aaa7','Unreviewed reading edition');
+  for(const dir of ['entries','photos'])mkdirSync(join(destination,dir));
+  files.forEach((name,i)=>writeFileSync(join(destination,name),data[i]));
+  return JSON.parse(data[0].toString().match(/^const collection = (.*);$/m)[1]);
+}
+
+export function buildPages(out,book,titles,edition){
   const preview=book!==undefined;
+  assert(!(preview&&edition));
   if(preview)assert(out.startsWith('/tmp/')&&out.endsWith('/public'));
   else {
     assert(!existsSync(join(out,'writings/index.html')),'Use a separate directory for the public site');
@@ -31,8 +63,15 @@ export function buildPages(out,book,titles){
   }
   for(const name of ['assets','research','cv','writings'])mkdirSync(join(out,name),{recursive:true});
   const files=['styles.css','assets/avatar.jpg','assets/favicon.svg','writings/masthead.css','writings/masthead.js'];
-  if(preview)files.push('writings/index.html');
-  else files.push('robots.txt','_headers');
+  if(edition){
+    book=copyEdition(edition,join(out,'writings'));
+    titles=readingTitles;
+    for(const name of ['book.css','reader.js','graph.css','graph.js','links.js','titles.js','grain.svg']){
+      files.push('writings/'+name);
+    }
+  }
+  if(book)files.push('writings/index.html');
+  if(!preview)files.push('robots.txt','_headers');
   for(const file of files){
     const dest=join(out,file);
     if(!existsSync(dest)||realpathSync(dest)!==realpathSync(file))copyFileSync(file,dest);
@@ -42,7 +81,7 @@ export function buildPages(out,book,titles){
     .replace(/data-other="([^"]+)"><span>([^<]+)<\/span>/g,'data-other="$2"><span>$1</span>')
     .replace('aria-label="站内搜索"','aria-label="Search site"')
     .replace('placeholder="搜索"','placeholder="Search"');
-  const nav=preview?header:header.replace(/^ *<a [^>]*data-entry=.*\n/gm,'');
+  const nav=book?header:header.replace(/^ *<a [^>]*data-entry=.*\n/gm,'');
   const projects=load('research/_projects.qmd');
   const index=[];
   for(const [,id,title,body] of projects.matchAll(/<article id="([\w-]+)">\s*<h3>(.*?)<\/h3>([\s\S]*?)<\/article>/g)){
@@ -89,12 +128,14 @@ export function buildPages(out,book,titles){
     const target='/research/'+anchor;
     writeFileSync(join(out,'research',old+'.html'),`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${target}"><title>Projects · Weinan Hu</title><a href="${target}">Projects</a></html>\n`);
   }
-  if(preview){
+  if(book){
     index.push(
       {title:'the Fuge',aliases:['Fiction','stories'],href:'/writings/?lang=en#the-fuge',section:'Fiction'},
       {title:'我胡写的故事们',aliases:['小说','故事'],href:'/writings/?lang=zh#the-fuge',section:'小说'},
       ...fictionIndex(book,titles)
     );
+  }
+  if(preview){
     writeFileSync(join(out,'robots.txt'),'User-agent: *\nDisallow: /\n');
   }else{
     // Prevent Pages from serving the home page for missing reader resources.
@@ -135,5 +176,5 @@ function fictionIndex(book,titles){
 }
 
 if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
-  buildPages(resolve(process.argv[2]||process.env.QUARTO_PROJECT_OUTPUT_DIR||'_site'));
+  buildPages(resolve(process.argv[2]||process.env.QUARTO_PROJECT_OUTPUT_DIR||'_site'),undefined,undefined,process.argv[3]);
 }

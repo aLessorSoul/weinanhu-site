@@ -8,7 +8,7 @@ toc: false
   <div>
     <h1>Weinan Hu</h1>
     <p class="role">Predoctoral Researcher in Marketing, INSEAD</p>
-    <p>I study how past choices shape consumer demand. Does playing a game make people want similar games, or does it reveal a preference they already had?</p>
+    <p>I am interested in uncovering and explicitly modeling the latent factors underlying consumer choices, such as preferences, needs, and consumer states. I wish to combine structural models for how they formalize the consumer decision process and machine learning for its flexibility in discovering patterns and constructing representations.</p>
     <a class="contact" href="mailto:huweinan.william@outlook.com">Email</a>
     <a class="contact" href="/cv/">CV</a>
   </div>

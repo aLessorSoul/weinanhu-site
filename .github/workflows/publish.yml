@@ -28,11 +28,19 @@ jobs:
           node-version: 22
           package-manager-cache: false
 
+      - name: Fetch the published reading edition
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: gh-pages
+          path: _published
+          sparse-checkout: writings
+          persist-credentials: false
+
       - name: Render and check public pages
         run: |
-          node --test _build-pages.test.mjs
+          PUBLISHED_READER=_published/writings node --test _build-pages.test.mjs
           test ! -e _site
-          node _build-pages.mjs
+          node _build-pages.mjs _site _published/writings
 
       - name: Deploy to gh-pages branch
         uses: peaceiris/actions-gh-pages@329bcc8f12caed2cefe5a5b80781499a6f3b361b # v4

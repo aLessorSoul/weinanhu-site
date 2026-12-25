@@ -14,10 +14,17 @@ __pycache__/
 
 **/*.quarto_ipynb
 
-# Local archive selection, reader and generated private assets.
+# Keep archives, local scripts and exported content out of the source branch.
 /_preview-writings.mjs
 /_writings-photos.json
 /writings/*
 !/writings/index.html
 !/writings/masthead.css
 !/writings/masthead.js
+!/writings/book.css
+!/writings/reader.js
+!/writings/graph.css
+!/writings/graph.js
+!/writings/titles.js
+!/writings/links.js
+!/writings/grain.svg
