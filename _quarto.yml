@@ -1,25 +1,25 @@
 project:
   type: website
   output-dir: _site
+  render:
+    - index.qmd
+    - research/index.qmd
+    - cv/index.qmd
+  post-render:
+    - "node _build-pages.mjs"
   resources:
     - robots.txt
 
 website:
   title: "Weinan Hu"
-  description: "Weinan Hu studies consumer choice and digital markets."
+  description: "Weinan Hu studies how past choices shape consumer demand."
   site-url: https://weinan.hu
   navbar:
     left:
       - href: index.qmd
         text: Home
-      - href: about.qmd
-        text: About
       - href: research/index.qmd
-        text: Research
-      - href: blog/index.qmd
-        text: Blog
-      - href: assets/cv.pdf
-        text: CV
+        text: Projects
   page-footer:
     left: "© 2026 Weinan Hu"
 

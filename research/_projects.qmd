@@ -1,0 +1,29 @@
+<section id="projects" class="projects" aria-label="Research projects">
+  <h2>Work in progress</h2>
+  <article id="ownership">
+    <h3><a href="/research/#ownership">How Does Existing Ownership Affect Purchase and Usage Decisions?</a></h3>
+    <p class="authors">Weinan Hu</p>
+    <p>Why buy a game much like one you already own but have never played? I track the libraries and playtime of more than 200,000 Steam players daily and use player reviews to measure how similar games are.</p>
+    <p>Preliminary results suggest that players are more likely to acquire games similar to ones they own but have never played. Those new games are also more likely to go unplayed. I study how much of this pattern reflects persistent tastes and how much depends on what players have recently played.</p>
+  </article>
+  <article id="voice-emotion">
+    <h3><a href="/research/#voice-emotion">How Do Emotions in One’s Own Voice Affect Food Choices?</a></h3>
+    <p class="authors">Niccolò Cassina, Weinan Hu, Belina Rodrigues, Benjamin Flament, Liane Schmidt and Hilke Plassmann</p>
+    <p>When people talk about eating, what does the sound of their voice tell us beyond the words they use? We relate acoustic features of speech to food choices and health outcomes, drawing on recordings, transcripts, brain scans and clinical data.</p>
+    <p class="note">Liane Schmidt and Hilke Plassmann share senior authorship. Poster at SNE 2026.</p>
+  </article>
+  <article id="online-news">
+    <h3><a href="/research/#online-news">Database Report: Where Ads Land in Online News</a></h3>
+    <p class="authors">Weinan Hu, Robin Vigebaeck and Abhishek Borah</p>
+    <p>We record the ads that appear alongside news articles and the bids advertisers place for those impressions. We use language models to measure how closely each ad matches the news site where it appears.</p>
+    <p class="note">Weinan Hu and Robin Vigebaeck contributed equally.</p>
+  </article>
+</section>
+<section class="projects past" aria-label="Past research">
+  <h2>Past research</h2>
+  <article id="consumer-search">
+    <h3>Consumer Search in E-Commerce</h3>
+    <p class="authors">Weinan Hu and Yufeng Huang</p>
+    <p>Shoppers often browse several product categories in a single visit. We modeled which item a shopper would view next within a category, using prices and product similarities learned from browsing histories.</p>
+  </article>
+</section>

@@ -1,24 +1,19 @@
 ---
-title: "Weinan Hu"
-about:
-  template: trestles
-  image: assets/avatar.jpg
-  image-shape: round
-  image-width: 14em
+pagetitle: "Weinan Hu"
+toc: false
 ---
 
-I study how consumers discover, evaluate, and engage with products and information in digital markets. I am currently a predoctoral researcher in Marketing at INSEAD.
+<section class="profile">
+  <img src="/assets/avatar.jpg" alt="" width="154" height="154">
+  <div>
+    <h1>Weinan Hu</h1>
+    <p class="role">Predoctoral Researcher in Marketing, INSEAD</p>
+    <p>I study how past choices shape consumer demand. Does playing a game make people want similar games, or does it reveal a preference they already had?</p>
+    <a class="contact" href="mailto:huweinan.william@outlook.com">Email</a>
+    <a class="contact" href="/cv/">CV</a>
+  </div>
+</section>
 
-## Work in Progress
+{{< include research/_projects.qmd >}}
 
-### [Advertising and Misinformation](research/advertising-and-misinformation.qmd)
-
-How programmatic advertising markets allocate and monetize attention on low-credibility news sites.
-
-### [Voice, Emotion, and Clinical Outcomes](research/voice-emotion.qmd)
-
-Whether vocal affect contains predictive information beyond what patients say.
-
-### [Match Value and Product Success](research/match-value.qmd)
-
-Separating broad product quality from heterogeneous consumer–product fit using adoption and engagement.
+<a class="all-projects" href="/research/">View all projects</a>

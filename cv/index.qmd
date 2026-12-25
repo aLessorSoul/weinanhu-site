@@ -1,0 +1,34 @@
+---
+pagetitle: "Curriculum vitae"
+toc: false
+---
+
+<div class="cv">
+  <h1 class="project-title">Weinan Hu</h1>
+  <p class="cv-contact"><a class="contact" href="mailto:huweinan.william@outlook.com">huweinan.william@outlook.com</a> · <a class="contact" href="/">weinan.hu</a></p>
+  <section class="projects">
+    <h2>Research experience</h2>
+    <dl>
+      <dt>2025–present</dt><dd>Predoctoral Researcher in Marketing, INSEAD</dd>
+      <dt>2023–2025</dt><dd>Independent researcher</dd>
+    </dl>
+  </section>
+  {{< include ../research/_projects.qmd >}}
+  <section class="projects">
+    <h2>Education</h2>
+    <dl>
+      <dt>INSEAD</dt><dd>PhD coursework in microeconomic theory, econometrics, industrial organization and structural econometric modeling</dd>
+      <dt>2020</dt><dd>MSc in Data Science, University of Rochester</dd>
+      <dt>2019</dt><dd>MSc in Business Analytics, Simon Business School, University of Rochester</dd>
+      <dt>2017</dt><dd>BSc in Surveying (Real Estate), The Hong Kong Polytechnic University</dd>
+    </dl>
+  </section>
+  <section class="projects">
+    <h2>Industry experience</h2>
+    <dl>
+      <dt>2022–2023</dt><dd>Data Scientist, Merit Technology (Shanghai)</dd>
+      <dt>2021–2022</dt><dd>Data Scientist, DiDi Global</dd>
+      <dt>2017–2018</dt><dd>Property Appraiser, Prudential Surveyors, Hong Kong</dd>
+    </dl>
+  </section>
+</div>

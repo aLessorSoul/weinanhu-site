@@ -13,3 +13,11 @@ __pycache__/
 .ipynb_checkpoints/
 
 **/*.quarto_ipynb
+
+# Local archive selection, reader and generated private assets.
+/_preview-writings.mjs
+/_writings-photos.json
+/writings/*
+!/writings/index.html
+!/writings/masthead.css
+!/writings/masthead.js

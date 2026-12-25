@@ -1,0 +1,129 @@
+// Both editions use the same page templates. Only the private builder supplies a book.
+import {readFileSync,writeFileSync,copyFileSync,mkdirSync,existsSync,realpathSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+
+const load=path=>readFileSync(path,'utf8');
+const plain=s=>s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+const pages=[
+  {path:'index',href:'/',aliases:['Home','digital markets','quantitative marketing']},
+  {path:'research/index',href:'/research/',aliases:['Research','研究项目','Work in progress']},
+  {path:'cv/index',href:'/cv/',aliases:['CV','resume','简历']}
+];
+
+export function buildPages(out,book,titles){
+  const preview=book!==undefined;
+  if(preview)assert(out.startsWith('/tmp/')&&out.endsWith('/public'));
+  else {
+    assert(!existsSync(join(out,'writings/index.html')),'Use a separate directory for the public site');
+    for(const name of ['texts.js','photos.js','photos','search.json']){
+      assert(!existsSync(join(out,'writings',name)),'Private writings in public output');
+    }
+  }
+  for(const name of ['assets','research','cv','writings'])mkdirSync(join(out,name),{recursive:true});
+  const files=['styles.css','assets/avatar.jpg','assets/favicon.svg','writings/masthead.css','writings/masthead.js'];
+  if(preview)files.push('writings/index.html');
+  else files.push('robots.txt','_headers');
+  for(const file of files){
+    const dest=join(out,file);
+    if(!existsSync(dest)||realpathSync(dest)!==realpathSync(file))copyFileSync(file,dest);
+  }
+  const header=load('writings/index.html').match(/<header class="masthead fixed-top">[\s\S]*?<\/header>/)[0]
+    .replace('aria-label="网站导航"','aria-label="Site menu"').replace('aria-label="网站"','aria-label="Website"')
+    .replace(/data-other="([^"]+)"><span>([^<]+)<\/span>/g,'data-other="$2"><span>$1</span>')
+    .replace('aria-label="站内搜索"','aria-label="Search site"')
+    .replace('placeholder="搜索"','placeholder="Search"');
+  const nav=preview?header:header.replace(/^ *<a [^>]*data-entry=.*\n/gm,'');
+  const projects=load('research/_projects.qmd');
+  const index=[];
+  for(const [,id,title,body] of projects.matchAll(/<article id="([\w-]+)">\s*<h3>(.*?)<\/h3>([\s\S]*?)<\/article>/g)){
+    index.push({title:plain(title),href:'/research/#'+id,text:plain(body),section:'Project'});
+  }
+  assert(index.length>0,'Missing project descriptions');
+  const overview=projects.split('</section>')[0].replace(/<\/h3>[\s\S]*?<\/article>/g,'</h3>\n  </article>')+'</section>';
+  const details=projects.replace(/<h3><a [^>]+>(.*?)<\/a><\/h3>/g,'<h3>$1</h3>');
+  const cv=details.replace(/\s*<p>[\s\S]*?<\/p>/g,'')
+    .replace(/(<article id="([\w-]+)">\s*<h3>)(.*?)<\/h3>/g,'$1<a href="/research/#$2">$3</a></h3>');
+  const fragments={'/':overview,'/research/':details,'/cv/':cv};
+  for(const {path,href,aliases} of pages){
+    const page=load(path+'.qmd');
+    const title=page.match(/^pagetitle: "(.+)"$/m)[1];
+    const body=page.split('\n---\n')[1].trim();
+    const include=/{{< include (?:\.\.\/)?(?:research\/)?_projects.qmd >}}/;
+    assert(include.test(body),'Missing projects in '+path);
+    index.push({title,href,text:plain(body.replace(include,'')),aliases,section:href==='/'?'Home':href==='/cv/'?'CV':'Projects'});
+    const content=body.replace(include,()=>fragments[href]);
+    const metadata=preview?'<meta name="robots" content="noindex,nofollow">':
+      '<link rel="canonical" href="https://weinan.hu'+href+'">';
+    const description=href==='/'?plain(body.match(/<p>(.*?)<\/p>/)[1]):title+' · Weinan Hu';
+    writeFileSync(join(out,path+'.html'),`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  ${metadata}
+  <meta name="description" content="${description.replaceAll('"','&quot;')}">
+  <title>${title}${href==='/'?'':' · Weinan Hu'}</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/writings/masthead.css">
+  <script src="/writings/masthead.js"></script>
+</head>
+<body class="professional">
+  ${nav}
+  <main>${content}</main>
+  <footer>© Weinan Hu. All rights reserved.</footer>
+</body>
+</html>\n`);
+  }
+  for(const [old,anchor] of [['voice-emotion','#voice-emotion'],['advertising-and-misinformation','#online-news'],['match-value','']]){
+    const target='/research/'+anchor;
+    writeFileSync(join(out,'research',old+'.html'),`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${target}"><title>Projects · Weinan Hu</title><a href="${target}">Projects</a></html>\n`);
+  }
+  if(preview){
+    index.push(
+      {title:'the Fuge',aliases:['Fiction','stories'],href:'/writings/?lang=en#the-fuge',section:'Fiction'},
+      {title:'我胡写的故事们',aliases:['小说','故事'],href:'/writings/?lang=zh#the-fuge',section:'小说'},
+      ...fictionIndex(book,titles)
+    );
+    writeFileSync(join(out,'robots.txt'),'User-agent: *\nDisallow: /\n');
+  }else{
+    const urls=pages.map(({href})=>'<url><loc>https://weinan.hu'+href+'</loc></url>');
+    writeFileSync(join(out,'sitemap.xml'),'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.join('')+'</urlset>\n');
+  }
+  writeFileSync(join(out,'search.json'),JSON.stringify(index)+'\n');
+}
+function fictionIndex(book,titles){
+  const fiction=[];
+  const grouped=new Set(titles.groups.flatMap(g=>g.ids));
+  for(const {id,date,title,enTitle} of book){
+    if(grouped.has(id))continue;
+    const aliases=[title,enTitle];
+    const [zh,en]=titles.readingTitles.get(id)||aliases;
+    fiction.push({id,date,zh,title:en,aliases:aliases.filter(s=>s!==zh&&s!==en)});
+  }
+  for(const {id,zh,en,ids,sections} of titles.groups){
+    const parts=ids.map(part=>book.find(w=>w.id===part));
+    if(sections){
+      for(const part of parts){
+        const [name,title]=titles.readingTitles.get(part.id);
+        const aliases=[part.title,part.enTitle,String(part.id)];
+        if(part.id===id)aliases.push(zh,en);
+        fiction.push({id:part.id,zh:part.id===id?name:zh+'·'+name,
+          title:part.id===id?title:en+' · '+title,date:part.date,aliases});
+      }
+      continue;
+    }
+    const aliases=parts.flatMap(w=>{
+      const numbered=titles.readingTitles.get(w.id)||[];
+      return [w.title,w.enTitle,...numbered.filter(s=>s.startsWith(zh+'·')||s.startsWith(en+' '))];
+    });
+    fiction.push({id,zh,title:en,date:titles.groupDate(parts),aliases:[...new Set(aliases)]});
+  }
+  return fiction;
+}
+
+if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+  buildPages(resolve(process.argv[2]||process.env.QUARTO_PROJECT_OUTPUT_DIR||'_site'));
+}
