@@ -1,0 +1,416 @@
+// The layout is shared by both languages. Only links.js defines relationships.
+const heart = 137;
+const largestTitles=new Set([137,123]); // 眠、一根细线
+const largeTitles=new Set([211,213,209,212,219]); // 疼·三、绳索、快·六、空旷的城市、背影·四
+// Default positions by work ID, relative to the centre of a 1440 × 854 canvas.
+const composition={
+  2:[560,-183], 3:[399,-204], 4:[385,-248], 5:[241,214], 6:[262,170],
+  7:[290,-24], 8:[328,215], 9:[190,-24], 10:[-287,-223], 11:[355,64],
+  12:[436,215], 13:[168,216], 14:[108,84], 15:[486,157], 16:[-33,368],
+  17:[89,4], 18:[47,49], 19:[95,-33], 20:[28,-381], 21:[-338,-122],
+  22:[154,-381], 23:[217,-290], 24:[622,-48], 25:[148,-158], 26:[132,43],
+  27:[395,326], 28:[-12,68], 29:[322,334], 30:[560,-102], 31:[590,123],
+  32:[71,128], 33:[-318,-173], 34:[216,21], 35:[-239,-148], 36:[-45,199],
+  38:[235,-333], 39:[158,-200], 40:[416,-111], 41:[-193,-237], 43:[-381,45],
+  44:[-308,47], 45:[-331,0], 46:[65,172], 47:[618,8], 48:[504,81],
+  49:[527,25], 51:[329,-67], 52:[-171,-48], 53:[-1,112], 54:[-34,-201],
+  55:[257,-377], 57:[370,-336], 58:[-190,-193], 59:[72,-245], 60:[115,-337],
+  61:[503,-23], 62:[-285,-50], 63:[522,-239], 64:[463,-292], 65:[220,-113],
+  66:[249,66], 67:[270,-185], 68:[21,-157], 69:[-102,-13], 70:[-169,-3],
+  72:[-8,155], 73:[63,216], 74:[136,-114], 76:[-473,68], 77:[108,-292],
+  79:[208,127], 80:[-150,367], 81:[-323,248], 82:[-290,295], 83:[135,374],
+  84:[-207,315], 85:[237,315], 86:[237,365], 87:[5,293], 88:[538,203],
+  89:[-585,60], 90:[613,69], 91:[464,291], 92:[-80,-112], 93:[-485,203],
+  94:[153,173], 95:[-108,275], 96:[-213,-101], 97:[-529,117], 98:[-459,129],
+  99:[-247,52], 100:[-39,245], 101:[-283,97], 103:[270,-243], 105:[-256,201],
+  106:[-120,-365], 107:[-145,232], 108:[107,-71], 109:[-176,43], 110:[-226,250],
+  111:[311,-126], 112:[-263,366], 113:[-500,265], 114:[-96,320], 115:[-583,-86],
+  116:[-464,-288], 118:[42,-114], 121:[148,313], 122:[-235,0],
+  123:[-535,-9], 124:[-273,151], 125:[168,84], 126:[-404,149], 127:[20,-54],
+  128:[322,117], 130:[-290,-289], 131:[-432,-7], 133:[-341,-344], 135:[439,104],
+  136:[-85,43], 137:[0,0], 139:[-92,-157], 140:[66,-201], 141:[-338,342],
+  142:[544,252], 143:[341,-292], 145:[128,128], 146:[-120,137], 147:[-145,184],
+  148:[353,267], 149:[102,260], 150:[437,42], 203:[50,383],
+  204:[202,-68], 205:[284,20], 206:[54,337], 207:[-212,109], 208:[-408,-103],
+  209:[223,263], 210:[371,170], 211:[-402,212], 212:[415,-158], 213:[-411,-170],
+  214:[-340,154], 215:[396,-9], 216:[10,-327], 217:[-416,-228], 218:[167,-245],
+  219:[-63,-256], 220:[-111,90], 302:[-237,-372], 342:[-136,-312], 347:[-576,-197],
+  352:[-372,93], 380:[-462,-58], destruction:[439,-67],
+};
+function graphName(){return t('我胡写的故事们','the Fuge')}
+const groupOf=new Map(groups.flatMap(g=>g.ids.map(id=>[id,g.id])));
+const pageId=id=>groupOf.get(id)??id;
+const neighbors=new Map(collection.map(w=>[pageId(w.id),[]]));
+const pageLinks=[];
+for(const pair of connections){
+  const [a,b]=pair.map(pageId);
+  if(a===b||neighbors.get(a).includes(b))continue;
+  pageLinks.push([a,b]);
+  neighbors.get(a).push(b);
+  neighbors.get(b).push(a);
+}
+
+function graphPage(){
+  return `<section class="fuge">
+    <nav class="bar graph-head" aria-label="${t('阅读导航','Reading navigation')}">
+      <h1 tabindex="-1">${graphName()}</h1>
+      <a class="read-one" data-start href="#${pick()}">
+        ${icon('M12 6Q8 3 2 4v15q5-1 10 2 5-3 10-2V4Q16 3 12 6V21')}
+        ${t('读一篇','Read')}
+      </a>
+      ${languageLink()}
+      <div class="controls">
+        <button data-tool="out" title="${t("缩小","Zoom out")}" aria-label="${t("缩小","Zoom out")}">${icon('M5 12H19')}</button>
+        <button data-tool="reset" title="${t("恢复默认全图","Restore default view")}" aria-label="${t("恢复默认全图","Restore default view")}">${icon('M12 1V6M12 18V23M1 12H6M18 12H23M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0')}</button>
+        <button data-tool="in" title="${t("放大","Zoom in")}" aria-label="${t("放大","Zoom in")}">${icon('M5 12H19M12 5V19')}</button>
+      </div>
+    </nav>
+    <div class="atlas" aria-label="${t("作品关系图","Works")}">
+      <div class="world"><svg class="paths" aria-hidden="true"></svg></div>
+    </div>
+    <div class="graph-foot">
+      ${rightsButton()}
+      <div class="controls">
+        <button data-tool="pause" aria-label="${t("暂停流动","Pause")}" title="${t("暂停流动","Pause")}"></button>
+        <button data-tool="shuffle">${t("重新排布","Shuffle")}</button>
+      </div>
+    </div>
+  </section>`;
+}
+
+// Scale the composition to the viewport, turning its long axis for portrait.
+// Relax only the label boxes that need extra space in the current typeface.
+function arrange(nodes,edges,width,height,corners,shuffle){
+  const step=Math.sqrt(width*height/nodes.length);
+  const pad=Math.max(7,Math.min(27,step*.34-15));
+  const boxes=[...corners,...nodes];
+  for(const [i,n] of nodes.entries()){
+    const [u,v]=composition[n.id]||[0,0];
+    const [x,y]=width>=height?[u/1440,v/854]:[-v/854,u/1440];
+    n.x=n.fixed?0:width*(shuffle ? .45*Math.sin(i*31+shuffle) : x);
+    n.y=n.fixed?0:height*(shuffle ? .45*Math.sin(i*17-shuffle*3) : y);
+    n.vx=n.vy=0;
+  }
+  function constrain(n){
+    const xMax=width/2-n.w/2-12, yMax=height/2-n.h/2-10;
+    n.x=Math.max(-xMax,Math.min(xMax,n.x));
+    n.y=Math.max(-yMax,Math.min(yMax,n.y));
+  }
+  // Only an explicit shuffle starts a new spring simulation.
+  if(shuffle)for(let turn=0;turn<200;turn++){
+    const cool=1-turn/200;
+    for(const n of nodes){
+      n.vx=n.vx*.6-n.x*.01*Math.min(2,height/width);
+      n.vy=n.vy*.6-n.y*.01*Math.min(2,width/height);
+    }
+    for(const e of edges){
+      const {a,b}=e, dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
+      const force=.043*(1-step*.59/d);
+      a.vx+=dx*force; b.vx-=dx*force;
+      a.vy+=dy*force; b.vy-=dy*force;
+    }
+    for(let i=0;i<nodes.length;i++){
+      const a=nodes[i];
+      for(let j=0;j<i;j++){
+        const b=nodes[j],dx=b.x-a.x,dy=(b.y-a.y)*1.58;
+        const d2=dx*dx+dy*dy+8;
+        const strength=.032*step**3/(d2*Math.sqrt(d2));
+        a.vx-=dx*strength; b.vx+=dx*strength;
+        a.vy-=dy*strength; b.vy+=dy*strength;
+      }
+    }
+    for(const n of nodes)if(!n.fixed){
+      const speed=Math.min(cool,15*cool/(Math.hypot(n.vx,n.vy)||1));
+      n.x+=n.vx*speed;n.y+=n.vy*speed;
+      constrain(n);
+    }
+    if(turn>65)separate();
+  }
+  for(const n of nodes)constrain(n);
+  for(let i=0;i<120&&separate();i++){}
+  // Ease tight clusters locally before looking for a vacant spot.
+  for(let i=0;i<90&&separate(6.3);i++){}
+  // Resolve any remaining pinches at the boundary, leaving room for drift.
+  const placed=[...corners];
+  for(const n of [...nodes].sort((a,b)=>Number(b.fixed)-Number(a.fixed)||b.w-a.w)){
+    const x=n.x,y=n.y;
+    for(let i=1;placed.some(p=>Math.abs(p.x-n.x)<(p.w+n.w)/2+6&&
+                                  Math.abs(p.y-n.y)<(p.h+n.h)/2+5);i++){
+      if(i>(shuffle?3000:600))return false;
+      const radius=5*Math.sqrt(i);
+      n.x=x+radius*Math.cos(i*2.4);
+      n.y=y+radius*Math.sin(i*2.4);
+      constrain(n);
+    }
+    placed.push(n);
+  }
+  return true;
+  function separate(gap=pad){
+    let changed=false;
+    for(let i=corners.length;i<boxes.length;i++){
+      const a=boxes[i];
+      for(let j=0;j<i;j++){
+        const b=boxes[j],dx=b.x-a.x,dy=b.y-a.y;
+        const gapX=(a.w+b.w)/2+gap-Math.abs(dx),gapY=(a.h+b.h)/2+gap-Math.abs(dy);
+        if(gapX<=.1||gapY<=.1)continue;
+        changed=true;
+        const axis=gapX<gapY?'x':'y',delta=axis==='x'?gapX*Math.sign(dx||1):gapY*Math.sign(dy||1);
+        if(!a.fixed)a[axis]-=delta*(b.fixed?1:.5);
+        if(!b.fixed)b[axis]+=delta*(a.fixed?1:.5);
+        if(!a.fixed)constrain(a);
+        if(!b.fixed)constrain(b);
+      }
+    }
+    return changed;
+  }
+}
+
+// Choose the shortest shallow bend that clears the nearby titles.
+function routeEdges(nodes,edges,width,height){
+  for(const e of edges){
+    const {a,b}=e, dx=b.x-a.x,dy=b.y-a.y;
+    const length=Math.hypot(dx,dy)||1;
+    let best=Infinity;
+    for(const offset of [5,-8,17,-20,31,-34,48,-51,66,-66]){
+      if(Math.abs(offset)>Math.max(8,length*.28))break;
+      const k=2*offset/length;
+      let score=Math.abs(offset)/100;
+      // Avoid bowing the curve out of the viewport near the rim.
+      if(Math.abs((a.x+b.x)/2-dy*k)>width/2||Math.abs((a.y+b.y)/2+dx*k)>height/2)score+=2;
+      for(const n of nodes){
+        if(n===a||n===b)continue;
+        // Project in label-sized units so long titles get enough clearance.
+        const rx=n.w/2+5,ry=n.h/2+5;
+        const u=((n.x-a.x)*dx/(rx*rx)+(n.y-a.y)*dy/(ry*ry))/(dx*dx/(rx*rx)+dy*dy/(ry*ry));
+        if(u<=0||u>=1)continue;
+        const arc=2*u*(1-u)*k;
+        const x=a.x+u*dx-dy*arc,y=a.y+u*dy+dx*arc;
+        if(Math.abs(x-n.x)<rx&&Math.abs(y-n.y)<ry)score++;
+        if(score>=best)break;
+      }
+      if(score<best){best=score;e.bend=k}
+      if(best<1)break;
+    }
+  }
+}
+
+let previousGraph;
+function mountGraph(returning){
+  const root=$('.fuge'), atlas=$('.atlas'), world=$('.world'), paths=$('.paths');
+  const events=new AbortController();
+  const on=(elem,type,fn,opts={})=>elem.addEventListener(type,fn,{...opts,signal:events.signal});
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const nodes=works.map((w,i)=>{
+    const el=document.createElement('a');
+    const fixed=w.id===heart;
+    el.href='#'+w.id;
+    el.className='node';
+    if(largestTitles.has(w.id))el.classList.add('largest');
+    else if(largeTitles.has(w.id))el.classList.add('large');
+    else if(w.typed||w.parts?.some(part=>part.typed))el.classList.add('typed');
+    el.innerHTML='<span>'+escapeText(w.title)+'</span><small>'+w.date+'</small>';
+    world.append(el);
+    return {el,id:w.id,fixed,phase:i*2.39996%(2*Math.PI)};
+  });
+  const byId=new Map(nodes.map(n=>[n.id,n]));
+  const edges=pageLinks.map(([a,b])=>{
+    const line=document.createElementNS(paths.namespaceURI,'path');
+    line.setAttribute('class','line');
+    paths.append(line);
+    return {a:byId.get(a),b:byId.get(b),line};
+  });
+  let W,H,fit,scale=1,x=0,y=0,clock=0,frame,last=0;
+  let hover=null,paused=reduced.matches,shuffle=0;
+  function paint(){
+    for(const n of nodes){
+      const t=clock/4200+n.phase,still=n.fixed||hover===n;
+      n.dx=still?n.dx||0:2*Math.sin(t);
+      n.dy=still?n.dy||0:1.6*Math.sin(t*1.29+n.phase);
+      n.X=n.x+n.dx;n.Y=n.y+n.dy;
+      n.el.style.transform='translate('+n.X+'px,'+n.Y+'px) translate(-50%,-50%)';
+    }
+    for(const e of edges){
+      const {a,b}=e;
+      const ay=a.Y,by=b.Y;
+      const bend=e.bend+.022*Math.sin(clock/7100+a.phase+b.phase);
+      const path='M'+a.X+' '+ay+' Q'+((a.X+b.X)/2-(by-ay)*bend)+' '+((ay+by)/2+(b.X-a.X)*bend)+' '+b.X+' '+by;
+      e.line.setAttribute('d',path);
+
+    }
+  }
+  function animate(now){
+    if(!paused && !document.hidden && !pointers.size && now-last>33){
+      clock+=Math.min(60,now-last);last=now;
+      paint();
+    }
+    if(!paused)frame=requestAnimationFrame(animate);
+  }
+  function run(stop){
+    paused=stop;
+    const button=$('[data-tool=pause]');
+    button.innerHTML=icon(paused?'M7 4L20 12 7 20Z':'M8 5V19M16 5V19');
+    button.title=paused?t('继续流动','Resume'):t('暂停流动','Pause');
+    button.setAttribute('aria-label',button.title);
+    cancelAnimationFrame(frame);
+    if(!paused)frame=requestAnimationFrame(animate);
+  }
+  function camera(){
+    const clamp=(a,b)=>Math.max(-b,Math.min(b,a));
+    x=clamp(x,Math.max(0,(W*scale-atlas.clientWidth)/2));
+    y=clamp(y,Math.max(0,(H*scale-atlas.clientHeight)/2));
+    world.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';
+    root.classList.toggle('zoomed',scale>fit);
+    world.style.setProperty('--enlarge',Math.max(1.45,1.45/scale));
+    world.style.setProperty('--label-limit',(atlas.clientWidth/scale-20)+'px');
+    if(hover)keepVisible(hover);
+  }
+  function zoom(next,cx=0,cy=0){
+    highlight(null);
+    next=Math.max(fit*.75,Math.min(2.6,next));
+    x=cx+(x-cx)*next/scale;y=cy+(y-cy)*next/scale;scale=next;
+    camera();
+  }
+  function layout(saved){
+    highlight(null);
+    const width=atlas.clientWidth,height=atlas.clientHeight;
+    if(!width||!height)return;
+    if(saved)({shuffle,paused,clock}=saved);
+    if(saved && saved.width===width && saved.height===height){
+      nodes.forEach((n,i)=>Object.assign(n,saved.points[i]));
+      edges.forEach((e,i)=>e.bend=saved.bends[i]);
+      ({W,H,x,y,fit,scale}=saved);
+      atlas.classList.toggle('compact',saved.compact);
+      paint();camera();
+      return;
+    }
+    const compact=width*height<570000;
+    atlas.classList.toggle('compact',compact);
+    // Reserve room for either language, so switching never moves a work.
+    for(const n of nodes){
+      const w=lookup.get(n.id);
+      const title=document.createElement('span'),date=document.createElement('small');
+      title.textContent=w.alternate;
+      date.textContent=w.alternateDate??w.date;
+      n.el.append(title,date);
+    }
+    for(const n of nodes){
+      const [label,date,other]=n.el.children;
+      n.w=n.el.offsetWidth+1;
+      n.h=Math.max(label.offsetHeight,other.offsetHeight)+date.offsetHeight+(compact?3:6);
+    }
+    for(const n of nodes)n.el.replaceChildren(n.el.children[0],n.el.children[1]);
+    // Keep only the four controls clear. The centre of both margins is usable.
+    const left=Math.max($('.language').getBoundingClientRect().right,$('.copyright').getBoundingClientRect().right)+8;
+    const right=width-Math.min($('.graph-head .controls').getBoundingClientRect().left,$('.graph-foot .controls').getBoundingClientRect().left)+8;
+    const area=nodes.reduce((sum,n)=>sum+(n.w+7)*(n.h+6),0);
+    const available=Math.max(width*height*.5,width*height-(left+right)*100);
+    fit=Math.min(1,Math.sqrt(available*.72/area),width/300,height/200);
+    // On dense screens retry with more space rather than accepting collisions.
+    for(;;fit*=.92){
+      W=width/fit;H=height/fit;
+      const corners=[];
+      for(const side of [-1,1])for(const end of [-1,1]){
+        const w=(side<0?left:right)/fit,h=Math.min(50,height*.24)/fit;
+        corners.push({fixed:true,w,h,x:side*(W-w)/2,y:end*(H-h)/2});
+      }
+      if(arrange(nodes,edges,W,H,corners,shuffle))break;
+    }
+    routeEdges(nodes,edges,W,H);
+    x=y=0;scale=fit;
+    paint();camera();
+  }
+  function keepVisible(n){
+    const dx=n.X+x/scale,dy=n.Y+y/scale;
+    const mx=Math.max(0,(atlas.clientWidth/scale-n.el.offsetWidth)/2-2);
+    const my=Math.max(0,(atlas.clientHeight/scale-n.el.offsetHeight)/2-2);
+    n.el.style.translate=(Math.max(-mx,Math.min(mx,dx))-dx)+'px '+(Math.max(-my,Math.min(my,dy))-dy)+'px';
+  }
+  function highlight(item){
+    if(hover===item)return;
+    if(hover)hover.el.style.translate='';
+    hover=item;
+    root.classList.toggle('highlight',!!item);
+    const nearby=item?neighbors.get(item.id):[];
+    for(const n of nodes){
+      n.el.classList.toggle('selected',n===item);
+      n.el.classList.toggle('neighbor',nearby.includes(n.id));
+    }
+    for(const e of edges)e.line.classList.toggle('selected',item===e.a||item===e.b);
+    if(item)keepVisible(item);
+  }
+  function target(el){
+    const node=el.closest('.node');
+    return node?byId.get(routeId(node.hash)):null;
+  }
+  const pointers=new Map();
+  let dragged=false;
+  on(atlas,'pointerdown',e=>{
+    if(e.button)return;
+    if(!pointers.size)dragged=false;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size>1)dragged=true;
+  });
+  on(window,'pointermove',e=>{
+    const prev=pointers.get(e.pointerId);
+    if(!prev)return;
+    const dx=e.clientX-prev.x,dy=e.clientY-prev.y;
+    if(!dragged && Math.hypot(dx,dy)<5)return;
+    highlight(null);
+    dragged=true;
+    const other=[...pointers.values()].find(p=>p!==prev);
+    if(other){
+      const box=atlas.getBoundingClientRect();
+      zoom(scale*Math.hypot(e.clientX-other.x,e.clientY-other.y)/Math.max(1,Math.hypot(prev.x-other.x,prev.y-other.y)),
+        other.x-box.left-box.width/2,other.y-box.top-box.height/2);
+    }else{x+=dx;y+=dy;camera()}
+    prev.x=e.clientX;prev.y=e.clientY;
+  });
+  for(const type of ['pointerup','pointercancel'])on(window,type,e=>pointers.delete(e.pointerId));
+  on(atlas,'wheel',e=>{
+    e.preventDefault();
+    const box=atlas.getBoundingClientRect();
+    zoom(scale*Math.exp(-e.deltaY*.0018),e.clientX-box.left-box.width/2,e.clientY-box.top-box.height/2);
+  },{passive:false});
+  on(atlas,'click',e=>{
+    if(dragged&&e.detail){e.preventDefault();e.stopPropagation();return}
+
+  });
+  on(atlas,'pointerover',e=>{if(e.pointerType!=='touch'&&!pointers.size)highlight(target(e.target))});
+  on(atlas,'pointerleave',()=>highlight(null));
+  on(atlas,'focusin',e=>{
+    const n=target(e.target);
+    if(!n?.id||!n.el.matches(':focus-visible'))return;
+    const p=n.el.getBoundingClientRect(),b=atlas.getBoundingClientRect();
+    if(p.left<b.left||p.right>b.right||p.top<b.top||p.bottom>b.bottom){x=-n.X*scale;y=-n.Y*scale;camera()}
+    highlight(n);
+  });
+  on(atlas,'focusout',()=>highlight(null));
+  on(root,'click',e=>{
+    const tool=e.target.closest('button')?.dataset.tool;
+    if(!tool)return;
+    if(tool==='pause')run(!paused);
+    if(tool==='in'||tool==='out')zoom(scale*(tool==='in'?1.25:.8));
+    if(tool==='reset'){
+      if(shuffle){shuffle=0;layout()}
+      else{scale=fit;x=y=0;camera()}
+    }
+    if(tool==='shuffle'){shuffle=1+Math.random()*10000;layout()}
+  });
+  on(reduced,'change',()=>run(reduced.matches));
+  layout(returning?previousGraph:null);
+  run(paused);
+  let size=atlas.clientWidth+'x'+atlas.clientHeight;
+  const observer=new ResizeObserver(()=>{
+    const next=atlas.clientWidth+'x'+atlas.clientHeight;
+    if(next!==size){
+      size=next;
+      layout();
+    }
+  });
+  observer.observe(atlas);
+  return ()=>{
+    previousGraph={width:atlas.clientWidth,height:atlas.clientHeight,compact:atlas.classList.contains('compact'),
+      W,H,x,y,fit,scale,paused,clock,shuffle,points:nodes.map(({x,y})=>({x,y})),bends:edges.map(e=>e.bend)};
+    events.abort();observer.disconnect();cancelAnimationFrame(frame);
+  };
+}

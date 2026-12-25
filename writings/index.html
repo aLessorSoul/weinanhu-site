@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,nosnippet,noimageindex">
+  <meta name="referrer" content="same-origin">
+  <title>我胡写的故事们 · Weinan Hu</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="book.css">
+  <link rel="stylesheet" href="masthead.css">
+  <script src="masthead.js"></script>
+  <script defer src="catalog.js"></script>
+  <link rel="stylesheet" href="graph.css">
+  <script defer src="titles.js"></script>
+  <script defer src="links.js"></script>
+  <script defer src="graph.js"></script>
+  <script defer src="reader.js"></script>
+</head>
+<body>
+  <header class="masthead fixed-top">
+    <a class="brand" href="/">Weinan Hu</a>
+    <button class="menu" aria-expanded="false" aria-label="网站导航" aria-controls="site"><svg viewBox="0 0 24 24"><path d="M2 8H22M2 16H22"/></svg></button>
+    <nav id="site" aria-label="网站">
+      <a href="/">Home</a>
+      <a href="/research/">Projects</a>
+      <a href="/writings/?lang=en#the-fuge" data-entry="en" lang="en" data-other="Fiction"><span>the Fuge</span></a>
+      <a href="/writings/?lang=zh#the-fuge" data-entry="zh" lang="zh-CN" data-other="小说"><span>我胡写的故事们</span></a>
+    </nav>
+    <div class="find" role="search">
+      <label for="site-query"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 6 6"/></svg></label>
+      <input id="site-query" type="search" aria-label="站内搜索" placeholder="搜索" autocomplete="off" aria-controls="site-matches" aria-describedby="search-status">
+      <span class="sr-only" id="search-status" role="status"></span>
+      <div id="site-matches" class="matches" hidden></div>
+    </div>
+  </header>
+  <main id="view"></main>
+</body>
+</html>
