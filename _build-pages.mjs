@@ -1,5 +1,5 @@
 // Both editions use the same page templates. Only the private builder supplies a book.
-import {readFileSync,writeFileSync,copyFileSync,mkdirSync,existsSync,realpathSync} from 'node:fs';
+import {readFileSync,writeFileSync,copyFileSync,mkdirSync,existsSync,realpathSync,readdirSync,lstatSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
@@ -17,8 +17,16 @@ export function buildPages(out,book,titles){
   if(preview)assert(out.startsWith('/tmp/')&&out.endsWith('/public'));
   else {
     assert(!existsSync(join(out,'writings/index.html')),'Use a separate directory for the public site');
-    for(const name of ['texts.js','photos.js','photos','search.json']){
-      assert(!existsSync(join(out,'writings',name)),'Private writings in public output');
+    // Fail closed on old proofs, renamed archives and newly added reader assets.
+    for(const [folder,allowed] of Object.entries({
+      writings:['masthead.css','masthead.js'],assets:['avatar.jpg','favicon.svg']
+    })){
+      const path=join(out,folder);
+      if(!existsSync(path))continue;
+      assert(lstatSync(path).isDirectory(),'Unexpected output directory');
+      for(const entry of readdirSync(path,{withFileTypes:true})){
+        assert(entry.isFile()&&allowed.includes(entry.name),'Unexpected public asset in '+folder);
+      }
     }
   }
   for(const name of ['assets','research','cv','writings'])mkdirSync(join(out,name),{recursive:true});
@@ -54,7 +62,7 @@ export function buildPages(out,book,titles){
     assert(include.test(body),'Missing projects in '+path);
     index.push({title,href,text:plain(body.replace(include,'')),aliases,section:href==='/'?'Home':href==='/cv/'?'CV':'Projects'});
     const content=body.replace(include,()=>fragments[href]);
-    const metadata=preview?'<meta name="robots" content="noindex,nofollow">':
+    const metadata=preview?'<meta name="robots" content="noindex,nofollow,nosnippet,noimageindex">':
       '<link rel="canonical" href="https://weinan.hu'+href+'">';
     const description=href==='/'?plain(body.match(/<p>(.*?)<\/p>/)[1]):title+' · Weinan Hu';
     writeFileSync(join(out,path+'.html'),`<!doctype html>
@@ -89,6 +97,8 @@ export function buildPages(out,book,titles){
     );
     writeFileSync(join(out,'robots.txt'),'User-agent: *\nDisallow: /\n');
   }else{
+    // Prevent Pages from serving the home page for missing reader resources.
+    writeFileSync(join(out,'404.html'),'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Page not found · Weinan Hu</title><link rel="stylesheet" href="/styles.css"><main><h1>Page not found</h1><a href="/">Weinan Hu · Home</a></main></html>\n');
     const urls=pages.map(({href})=>'<url><loc>https://weinan.hu'+href+'</loc></url>');
     writeFileSync(join(out,'sitemap.xml'),'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.join('')+'</urlset>\n');
   }

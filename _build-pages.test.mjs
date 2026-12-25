@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,readFileSync,readdirSync,rmSync} from 'node:fs';
+import {mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {buildPages} from './_build-pages.mjs';
 
@@ -27,6 +27,12 @@ test('public and private editions share professional content but keep separate n
   assert.doesNotMatch(headers,/unsafe-inline|unsafe-eval/);
   assert.ok(!readdirSync(preview).includes('_headers'));
   assert.match(read(preview,'robots.txt'),/Disallow: \/\n/);
+  const reader=read(preview,'writings/index.html');
+  assert.match(reader,/noindex,nofollow,nosnippet,noimageindex/);
+  assert.doesNotMatch(reader,/src="(?:texts|photos)\.js"/);
+  assert.match(read(site,'404.html'),/noindex/);
+  assert.doesNotMatch(read(site,'sitemap.xml'),/writings|photos|avatar|search\.json/);
+  assert.ok(!readdirSync(preview).includes('sitemap.xml'));
   const projects=read(site,'research/index.html');
   for(const file of ['index.html','research/index.html','cv/index.html']){
     const pub=read(site,file),priv=read(preview,file);
@@ -50,4 +56,40 @@ test('public and private editions share professional content but keep separate n
   assert.equal(entries.find(item=>item.id===1).zh,'新名');
   assert.ok(entries.find(item=>item.id===1).aliases.includes('旧名1'));
   for(const lang of ['en','zh'])assert.ok(entries.some(item=>item.href==='/writings/?lang='+lang+'#the-fuge'));
+});
+
+test('crawlers can read academic pages and the reader noindex, without fetching content',t=>{
+  const out=mkdtempSync('/tmp/weinan-policy-');
+  t.after(()=>rmSync(out,{recursive:true,force:true}));
+  buildPages(out);
+  const headers=readFileSync(join(out,'_headers'),'utf8').trim().split(/\n\n+/);
+  const robots=readFileSync(join(out,'robots.txt'),'utf8');
+  const general=robots.split('User-agent: *\n')[1];
+  assert.match(general,/^Allow: \/$/m);
+  for(const name of ['GPTBot','ClaudeBot','Google-Extended','CCBot','Bytespider']){
+    assert.ok(robots.includes('User-agent: '+name+'\nDisallow: /\n'));
+  }
+  const denied=[...general.matchAll(/^Disallow: (.+)$/gm)].map(m=>m[1]);
+  function policy(path){
+    return headers.filter(block=>{
+      const rule=block.split('\n')[0];
+      return rule.endsWith('*')?path.startsWith(rule.slice(0,-1)):path===rule;
+    }).join('\n');
+  }
+  for(const path of ['/','/research/','/cv/','/writings/','/writings/masthead.js','/writings/masthead.css']){
+    assert.ok(!denied.some(prefix=>path.startsWith(prefix)),path);
+    if(!path.startsWith('/writings/'))assert.doesNotMatch(policy(path),/noindex/);
+  }
+  assert.match(policy('/writings/'),/noindex, nofollow, nosnippet, noimageindex/);
+  for(const path of ['/writings/entries/example.zh.json','/writings/catalog.js','/writings/photos/example.webp','/assets/avatar.jpg','/search.json']){
+    assert.ok(denied.some(prefix=>path.startsWith(prefix)),path);
+    assert.match(policy(path),/X-Robots-Tag: noindex/);
+    assert.match(policy(path),/Cross-Origin-Resource-Policy: same-origin/);
+    assert.match(policy(path),/Cache-Control: private, no-store/);
+  }
+  for(const path of ['writings/proof.png','writings/catalog.js','assets/old-photo.jpg']){
+    writeFileSync(join(out,path),'unexpected');
+    assert.throws(()=>buildPages(out),/Unexpected public asset/);
+    rmSync(join(out,path));
+  }
 });

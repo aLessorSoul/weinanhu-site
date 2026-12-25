@@ -6,3 +6,26 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Strict-Transport-Security: max-age=31536000
   ! Access-Control-Allow-Origin
+
+/writings/*
+  X-Robots-Tag: noindex, nofollow, nosnippet, noimageindex
+  Cross-Origin-Resource-Policy: same-origin
+
+/writings/entries/*
+  Cache-Control: private, no-store
+
+/writings/photos/*
+  Cache-Control: private, no-store
+
+/writings/catalog.js
+  Cache-Control: private, no-store
+
+/search.json
+  X-Robots-Tag: noindex, nosnippet
+  Cross-Origin-Resource-Policy: same-origin
+  Cache-Control: private, no-store
+
+/assets/avatar.jpg
+  X-Robots-Tag: noindex, noimageindex
+  Cross-Origin-Resource-Policy: same-origin
+  Cache-Control: private, no-store

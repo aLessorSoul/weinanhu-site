@@ -75,8 +75,16 @@ Disallow: /
 User-agent: Timpibot
 Disallow: /
 
-# Everyone else (Googlebot, Bingbot, etc.) — allowed
+# Let crawlers see the reader's noindex directive and render the
+# shared academic masthead. Do not fetch stories, search data or photos.
 User-agent: *
 Allow: /
+Disallow: /writings/entries/
+Disallow: /writings/texts
+Disallow: /writings/photos
+Disallow: /writings/catalog.js
+Disallow: /writings/search.json
+Disallow: /search.json
+Disallow: /assets/avatar.jpg
 
 Sitemap: https://weinan.hu/sitemap.xml
