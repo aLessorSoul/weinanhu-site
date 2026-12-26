@@ -61,6 +61,10 @@ function setEdition(chapter){
     if(a.dataset.entry===t('zh','en'))a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   }
+  const chineseLink=$('#site [data-entry="zh"]');
+  chineseLink.lang=document.documentElement.lang;
+  chineseLink.dataset.other=t('小说','Chinese');
+  chineseLink.querySelector('span').textContent=english?'Chinese edition':graphName();
   const search=$('#site-query');
   search.placeholder=t('搜索','Search');
   search.setAttribute('aria-label',t('站内搜索','Search site'));

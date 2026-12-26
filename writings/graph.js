@@ -57,6 +57,7 @@ function graphPage(){
       <h1 tabindex="-1">${graphName()}</h1>
       <button class="themes-toggle" aria-controls="themes" aria-expanded="false" aria-label="${t('选读','Reading paths')}">
         ${icon('M3 5H21M3 12H16M3 19H19')}
+        <span class="movement"></span>
       </button>
       <a class="read-one" data-start href="#${pick()}">
         ${icon('M12 6Q8 3 2 4v15q5-1 10 2 5-3 10-2V4Q16 3 12 6V21')}
@@ -71,6 +72,7 @@ function graphPage(){
     </nav>
     <nav id="themes" aria-label="${t('选读','Reading paths')}">
       <button data-theme="-1" lang="en">the Fuge</button>
+      <button data-structures lang="en" aria-pressed="false">Structures</button>
       ${themes.map(([zh,en],i)=>`<button data-theme="${i}">${escapeText(t(zh,en))}</button>`).join('')}
     </nav>
     <div class="atlas" aria-label="${t("作品关系图","Works")}">
@@ -95,7 +97,6 @@ function arrange(nodes,edges,width,height,corners,shuffle){
   for(const [i,n] of nodes.entries()){
     const [u,v]=composition[n.id]||[0,0];
     const [x,y]=width>=height?[u/1440,v/854]:[-v/854,u/1440];
-    if(n.anchor){n.x=n.anchor.x;n.y=n.anchor.y;continue}
     n.x=n.fixed?0:width*(shuffle ? .45*Math.sin(i*31+shuffle) : x);
     n.y=n.fixed?0:height*(shuffle ? .45*Math.sin(i*17-shuffle*3) : y);
     n.vx=n.vy=0;
@@ -139,7 +140,7 @@ function arrange(nodes,edges,width,height,corners,shuffle){
   for(let i=0;i<120&&separate();i++){}
   // Ease tight clusters locally before looking for a vacant spot.
   for(let i=0;i<90&&separate(6.3);i++){}
-  // Resolve any remaining pinches at the boundary, leaving room for drift.
+  // Resolve any remaining pinches at the boundary.
   const placed=[...corners];
   for(const n of [...nodes].sort((a,b)=>Number(b.fixed)-Number(a.fixed)||b.w-a.w)){
     const x=n.x,y=n.y;
@@ -207,9 +208,12 @@ let previousGraph;
 function mountGraph(returning){
   const root=$('.fuge'), atlas=$('.atlas'), world=$('.world'), paths=$('.paths');
   const rail=$('#themes'),toggle=$('.themes-toggle');
-  const choices=[...rail.querySelectorAll('button')];
+  const choices=[...rail.querySelectorAll('[data-theme]')];
+  const structures=rail.querySelector('[data-structures]'),movement=$('.movement');
+  let score=null,step=null;
   let pinned=returning&&previousGraph?previousGraph.pinned:-1;
-  let showing=-1,corners=[];
+  let second=returning&&previousGraph?previousGraph.second:-1;
+  let showing='',corners=[];
   const events=new AbortController();
   const on=(elem,type,fn,opts={})=>elem.addEventListener(type,fn,{...opts,signal:events.signal});
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -229,30 +233,46 @@ function mountGraph(returning){
   const edges=pageLinks.map(([a,b])=>{
     const line=document.createElementNS(paths.namespaceURI,'path');
     line.setAttribute('class','line');
+    line.setAttribute('pathLength','1');
     paths.append(line);
     return {a:byId.get(a),b:byId.get(b),line};
   });
   let W,H,fit,scale=1,x=0,y=0,clock=0,frame,last=0;
   let hover=null,paused=reduced.matches,shuffle=0;
-  function paint(){
+  // Only layout and shuffle place titles. Hover and theme changes scale the
+  // existing text in place, keeping its line breaks and the date below it.
+  function placeTitles(){
     for(const n of nodes){
-      const t=clock/4200+n.phase,still=n.fixed||hover===n;
-      n.dx=still?n.dx||0:2*Math.sin(t);
-      n.dy=still?n.dy||0:1.6*Math.sin(t*1.29+n.phase);
-      n.X=(n.spot??n).x+n.dx;n.Y=(n.spot??n).y+n.dy;
-      n.el.style.transform='translate('+n.X+'px,'+n.Y+'px) translate(-50%,-50%)';
+      n.width=n.el.offsetWidth;
+      n.height=n.el.offsetHeight;
+      n.half=n.el.firstElementChild.offsetHeight/2;
+      n.dot=n.half+4-(n.el.lastElementChild.offsetHeight?6:0);
     }
+    for(const n of nodes){
+      n.el.style.transform='translate('+n.x+'px,'+n.y+'px) translate(-50%,-50%)';
+      n.el.style.setProperty('--half',n.half+'px');
+      n.el.style.setProperty('--dot',n.dot+'px');
+    }
+    paint();
+    camera();
+    showTheme();
+  }
+  function paint(){
     for(const e of edges){
       const {a,b}=e;
-      const ay=a.Y,by=b.Y;
+      const ay=a.y+(score?a.dot:0),by=b.y+(score?b.dot:0);
       const bend=e.bend+.022*Math.sin(clock/7100+a.phase+b.phase);
-      const path='M'+a.X+' '+ay+' Q'+((a.X+b.X)/2-(by-ay)*bend)+' '+((ay+by)/2+(b.X-a.X)*bend)+' '+b.X+' '+by;
+      const path='M'+a.x+' '+ay+' Q'+((a.x+b.x)/2-(by-ay)*bend)+' '+((ay+by)/2+(b.x-a.x)*bend)+' '+b.x+' '+by;
       e.line.setAttribute('d',path);
-
     }
   }
   function animate(now){
     if(!paused && !document.hidden && !pointers.size && now-last>33){
+      if(score&&!score.manual){
+        score.elapsed+=Math.min(200,now-last);
+        const next=scoreStep();
+        if(next!==step)drawScore(next);
+      }
       clock+=Math.min(60,now-last);last=now;
       paint();
     }
@@ -260,6 +280,8 @@ function mountGraph(returning){
   }
   function run(stop){
     paused=stop;
+    root.classList.toggle('paused',paused);
+    last=performance.now();
     const button=$('[data-tool=pause]');
     button.innerHTML=icon(paused?'M7 4L20 12 7 20Z':'M8 5V19M16 5V19');
     button.title=paused?t('继续流动','Resume'):t('暂停流动','Pause');
@@ -273,9 +295,7 @@ function mountGraph(returning){
     y=clamp(y,Math.max(0,(H*scale-atlas.clientHeight)/2));
     world.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';
     root.classList.toggle('zoomed',scale>fit);
-    world.style.setProperty('--enlarge',Math.max(1.45,1.45/scale));
-    world.style.setProperty('--label-limit',(atlas.clientWidth/scale-20)+'px');
-    if(hover)keepVisible(hover);
+    if(hover)sizeHover(hover);
   }
   function zoom(next,cx=0,cy=0){
     highlight(null);
@@ -294,7 +314,7 @@ function mountGraph(returning){
       edges.forEach((e,i)=>e.bend=saved.bends[i]);
       ({W,H,x,y,fit,scale,corners}=saved);
       atlas.classList.toggle('compact',saved.compact);
-      paint();camera();showTheme(pinned);
+      placeTitles();
       return;
     }
     const compact=width*height<570000;
@@ -331,66 +351,164 @@ function mountGraph(returning){
     }
     routeEdges(nodes,edges,W,H);
     x=y=0;scale=fit;
-    paint();camera();showTheme(pinned);
+    placeTitles();
   }
-  // Keep the full graph intact. Only spread highlighted titles that would overlap.
-  function showTheme(index){
-    for(const button of choices){
-      button.setAttribute('aria-pressed',String(+button.dataset.theme===pinned));
-      button.classList.toggle('preview',+button.dataset.theme===index);
+  // Limit magnification at the nearest edge or highlighted neighbour.
+  function fitTitles(matches){
+    const ideal=(atlas.classList.contains('compact')?1.65:1.55)/fit;
+    for(const n of matches){
+      n.boost=Math.min(ideal,(W-2*Math.abs(n.x))/n.width,(H-2*Math.abs(n.y))/n.height);
+      for(const other of matches){
+        if(other===n)continue;
+        const horizontal=2*Math.abs(n.x-other.x)/(n.width+other.width);
+        const vertical=2*Math.abs(n.y-other.y)/(n.height+other.height);
+        n.boost=Math.min(n.boost,Math.max(horizontal,vertical));
+      }
+      n.el.style.setProperty('--boost',Math.max(1,n.boost));
     }
-    if(index===showing)return;
+  }
+  function showTheme(index=pinned,compare=index===pinned?second:-1){
+    if(score)return;
+    for(const button of choices){
+      const i=+button.dataset.theme;
+      button.setAttribute('aria-pressed',String(i===pinned||(i>=0&&i===second)));
+      button.classList.toggle('preview',i===index||(i>=0&&i===compare));
+    }
+    const key=index+':'+compare;
+    if(key===showing)return;
     highlight(null);
-    showing=index;
-    const ids=pathsByTheme[index];
+    showing=key;
+    const ids=pathsByTheme[index],other=pathsByTheme[compare];
+    const common=other?new Set([...ids].filter(id=>other.has(id))):ids;
+    const included=id=>ids?.has(id)||other?.has(id);
+    root.classList.toggle('comparing',!!other);
     root.classList.toggle('themed',!!ids);
     for(const n of nodes){
-      n.spot=null;
-      n.el.classList.toggle('match',!!ids?.has(n.id));
+      n.el.classList.toggle('match',!!common?.has(n.id));
+      n.el.classList.toggle('partial',!!other&&included(n.id)&&!common.has(n.id));
     }
-    for(const e of edges)e.line.classList.toggle('match',!!ids?.has(e.a.id)&&ids.has(e.b.id));
-    if(ids){
-      const spots=nodes.filter(n=>ids.has(n.id)).map(anchor=>({anchor,fixed:anchor.fixed}));
-      const ideal=(atlas.classList.contains('compact')?1.65:1.55)/fit;
-      for(const boost of [ideal,ideal*.85,Math.max(1.2,ideal*.7),1.1]){
-        world.style.setProperty('--boost',boost);
-        for(const s of spots){
-          s.w=s.anchor.el.offsetWidth+1;
-          s.h=s.anchor.el.offsetHeight+1;
-        }
-        if(arrange(spots,[],W,H,corners,0))break;
+    for(const {a,b,line} of edges){
+      const from=!!common?.has(a.id),to=!!common?.has(b.id);
+      line.classList.toggle('match',other?from||to:from&&to);
+    }
+    if(common?.size)fitTitles(nodes.filter(n=>common.has(n.id)));
+  }
+  // Two seconds of the whole graph, three per theme, then four for the coda.
+  function scoreStep(){
+    const time=score.elapsed%(6000+themes.length*3000);
+    return Math.min(themes.length,Math.floor((time-2000)/3000));
+  }
+  function drawScore(current){
+    step=current;
+    const manual=score.manual,final=!manual&&current===themes.length;
+    const entered=manual?[...manual].map(i=>pathsByTheme[i]):pathsByTheme.slice(0,current+1);
+    const label=manual?[...manual].map(i=>choices[i+1].textContent).join(' · ')
+      :current>=0&&!final?choices[current+1].textContent:'';
+    movement.textContent=label||'Structures';
+    structures.title=manual?t('重新播放','Replay'):t('点选母题，自由叠加','Select themes to combine them');
+    structures.classList.toggle('manual',!!manual);
+    for(const button of choices){
+      const i=+button.dataset.theme;
+      button.setAttribute('aria-pressed',String(!!manual?.has(i)));
+      button.classList.toggle('preview',!manual&&i>=0&&(final||i===current));
+      button.classList.toggle('played',!manual&&i>=0&&i<current);
+    }
+    // Manual comparisons show only titles shared by every selected theme
+    // and their direct links. Playback still accumulates earlier voices.
+    const comparing=manual?.size>1;
+    root.classList.toggle('comparing',comparing);
+    for(const n of nodes){
+      const hits=entered.filter(path=>path.has(n.id)).length;
+      if(comparing){
+        n.live=hits===manual.size;
+        n.el.dataset.voice=n.live?'joint':'';
+        continue;
       }
-      for(const s of spots)s.anchor.spot=s;
+      n.live=manual||final?hits>0:!!pathsByTheme[current]?.has(n.id);
+      n.heard=hits>0;
+      const joint=n.live&&!manual&&(final?hits>=3:pathsByTheme[current-1]?.has(n.id));
+      n.el.dataset.voice=joint?'joint':n.live?'live':hits?'echo':'';
     }
+    for(const {a,b,line} of edges){
+      if(comparing){
+        line.dataset.voice=a.live||b.live?'live':'';
+        continue;
+      }
+      const internal=manual||final?entered.some(path=>path.has(a.id)&&path.has(b.id)):a.live&&b.live;
+      const bridge=a.heard&&b.heard&&(a.live||b.live);
+      line.dataset.voice=internal?'live':bridge?'bridge':a.heard&&b.heard?'echo':'';
+    }
+  }
+  function startScore(saved){
+    pinned=second=-1;
+    showTheme();
+    score=saved??{elapsed:paused?2000:0,manual:null};
+    root.classList.add('structures');
     paint();
+    structures.setAttribute('aria-pressed','true');
+    drawScore(scoreStep());
+    if(location.hash!=='#structures')history.replaceState(history.state,'','#structures');
+  }
+  function stopScore(){
+    if(!score)return;
+    score=null;
+    root.classList.remove('structures','comparing');
+    paint();
+    structures.setAttribute('aria-pressed','false');
+    structures.classList.remove('manual');
+    structures.removeAttribute('title');
+    for(const button of choices)button.classList.remove('played');
+    showTheme(-1);
+    if(location.hash==='#structures')history.replaceState(history.state,'','#the-fuge');
   }
   function setOpen(open){
     rail.classList.toggle('open',open);
     toggle.setAttribute('aria-expanded',String(open));
   }
   function reset(){
-    pinned=-1;
-    showTheme(-1);
+    stopScore();
+    pinned=second=-1;
+    showTheme();
     if(shuffle){shuffle=0;layout()}
     else{scale=fit;x=y=0;camera()}
   }
   on(toggle,'click',()=>setOpen(!rail.classList.contains('open')));
+  on(structures,'click',()=>{
+    if(score&&!score.manual)stopScore();
+    else startScore();
+    if(rail.classList.contains('open')){
+      setOpen(false);
+      toggle.focus({preventScroll:true});
+    }
+  });
   on(document,'pointerdown',e=>{
     if(!rail.contains(e.target)&&!toggle.contains(e.target))setOpen(false);
   });
+  function preview(id){
+    if(id>=0&&pinned>=0&&id!==pinned)showTheme(pinned,id);
+    else showTheme(id);
+  }
   for(const button of choices){
     const id=+button.dataset.theme;
-    on(button,'pointerenter',e=>{if(e.pointerType!=='touch')showTheme(id)});
+    on(button,'pointerenter',e=>{if(e.pointerType!=='touch')preview(id)});
     on(button,'pointerleave',e=>{
-      if(!e.relatedTarget?.closest?.('[data-theme]'))showTheme(pinned);
+      if(!e.relatedTarget?.closest?.('[data-theme]'))showTheme();
     });
-    on(button,'focus',()=>{if(button.matches(':focus-visible'))showTheme(id)});
-    on(button,'blur',()=>showTheme(pinned));
+    on(button,'focus',()=>{if(button.matches(':focus-visible'))preview(id)});
+    on(button,'blur',()=>showTheme());
     on(button,'click',()=>{
       if(id===-1)reset();
+      else if(score){
+        const layer=score.manual??=new Set();
+        if(layer.has(id))layer.delete(id);
+        else layer.add(id);
+        drawScore(step);
+      }
       else{
-        pinned=pinned===id?-1:id;
-        showTheme(pinned);
+        if(id===pinned){pinned=second;second=-1}
+        else if(pinned<0)pinned=id;
+        else second=id===second?-1:id;
+        showTheme();
       }
       if(rail.classList.contains('open')){
         setOpen(false);
@@ -403,30 +521,31 @@ function mountGraph(returning){
     if(rail.classList.contains('open')){
       setOpen(false);
       toggle.focus();
-    }else if(pinned!==-1||showing!==-1){
-      pinned=-1;
-      showTheme(-1);
+    }else if(score)stopScore();
+    else if(pinned!==-1||root.classList.contains('themed')){
+      pinned=second=-1;
+      showTheme();
     }else return;
     e.preventDefault();
   },true);
-  function keepVisible(n){
-    const dx=n.X+x/scale,dy=n.Y+y/scale;
-    const mx=Math.max(0,(atlas.clientWidth/scale-n.el.offsetWidth)/2-2);
-    const my=Math.max(0,(atlas.clientHeight/scale-n.el.offsetHeight)/2-2);
-    n.el.style.translate=(Math.max(-mx,Math.min(mx,dx))-dx)+'px '+(Math.max(-my,Math.min(my,dy))-dy)+'px';
+  function sizeHover(n){
+    const width=(atlas.clientWidth-2*Math.abs(n.x*scale+x))/scale;
+    const height=(atlas.clientHeight-2*Math.abs(n.y*scale+y))/scale;
+    const boost=n.el.classList.contains('match')?n.boost:1;
+    const ideal=Math.max(boost*1.12,1.45,1.45/scale);
+    n.el.style.setProperty('--hover-size',Math.max(1,Math.min(ideal,width/n.width,height/n.height)));
   }
   function highlight(item){
     if(hover===item)return;
-    if(hover)hover.el.style.translate='';
     hover=item;
     root.classList.toggle('highlight',!!item);
-    const nearby=item?neighbors.get(item.id):[];
+    const nearby=item&&!root.classList.contains('comparing')?neighbors.get(item.id):[];
     for(const n of nodes){
       n.el.classList.toggle('selected',n===item);
       n.el.classList.toggle('neighbor',nearby.includes(n.id));
     }
     for(const e of edges)e.line.classList.toggle('selected',item===e.a||item===e.b);
-    if(item)keepVisible(item);
+    if(item)sizeHover(item);
   }
   function target(el){
     const node=el.closest('.node');
@@ -471,7 +590,7 @@ function mountGraph(returning){
     const n=target(e.target);
     if(!n?.id||!n.el.matches(':focus-visible'))return;
     const p=n.el.getBoundingClientRect(),b=atlas.getBoundingClientRect();
-    if(p.left<b.left||p.right>b.right||p.top<b.top||p.bottom>b.bottom){x=-n.X*scale;y=-n.Y*scale;camera()}
+    if(p.left<b.left||p.right>b.right||p.top<b.top||p.bottom>b.bottom){x=-n.x*scale;y=-n.y*scale;camera()}
     highlight(n);
   });
   on(atlas,'focusout',()=>highlight(null));
@@ -485,6 +604,7 @@ function mountGraph(returning){
   });
   on(reduced,'change',()=>run(reduced.matches));
   layout(returning?previousGraph:null);
+  if(location.hash==='#structures')startScore(returning&&previousGraph?previousGraph.score:null);
   run(paused);
   let size=atlas.clientWidth+'x'+atlas.clientHeight;
   const observer=new ResizeObserver(()=>{
@@ -497,7 +617,7 @@ function mountGraph(returning){
   observer.observe(atlas);
   return ()=>{
     previousGraph={width:atlas.clientWidth,height:atlas.clientHeight,compact:atlas.classList.contains('compact'),
-      W,H,x,y,fit,scale,paused,clock,shuffle,pinned,corners,points:nodes.map(({x,y})=>({x,y})),bends:edges.map(e=>e.bend)};
+      W,H,x,y,fit,scale,paused,clock,shuffle,pinned,second,score,corners,points:nodes.map(({x,y})=>({x,y})),bends:edges.map(e=>e.bend)};
     events.abort();observer.disconnect();cancelAnimationFrame(frame);
   };
 }

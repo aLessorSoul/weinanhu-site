@@ -33,7 +33,7 @@ body:has(> .masthead){padding-top:var(--masthead)}
 /* Both labels size the same grid cell, including before the first animation frame. */
 #site [data-entry]{display:grid;justify-items:start}
 #site [data-entry]::before,#site [data-entry] span{grid-area:1/1}
-#site [data-entry=zh]{font:600 15px "Songti SC","STSong","Source Han Serif SC","Noto Serif CJK SC","SimSun",serif;letter-spacing:.1em}
+#site [data-entry=zh]:lang(zh){font:600 15px "Songti SC","STSong","Source Han Serif SC","Noto Serif CJK SC","SimSun",serif;letter-spacing:.1em}
 @media(min-width:761px){
   #site [data-entry]::before{content:attr(data-other);content:attr(data-other) / "";visibility:hidden}
   #site [data-entry=en]{margin-inline-start:clamp(6px,5vw - 32px,16px)}

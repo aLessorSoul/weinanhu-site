@@ -21,9 +21,12 @@
 #themes{position:absolute;left:0;top:52px;bottom:calc(48px + env(safe-area-inset-bottom));width:var(--rail);
   z-index:2;display:flex;flex-direction:column;justify-content:safe center;overflow:auto;overscroll-behavior:contain;
   padding:6px 6px 6px min(5vw,calc(var(--rail) - 145px));font:clamp(14px,1.1vw,18px)/1.4 var(--latin),var(--serif)}
-#themes button{position:relative;text-align:left;letter-spacing:.045em;text-wrap:balance;padding:clamp(6px,1.05vh,15px) 0}
+#themes button{position:relative;text-align:left;letter-spacing:.045em;text-wrap:balance;padding:clamp(5px,.82vh,13px) 0}
 #themes button:lang(en){letter-spacing:.01em;font-size:1.07em}
-#themes button:first-child{margin-bottom:1em;font-size:1.25em;letter-spacing:.03em}
+#themes button:first-child{font-size:1.25em;letter-spacing:.03em}
+#themes [data-structures]{margin-bottom:1.2em}
+#themes [data-theme="5"]{margin-block:.65em}
+#themes button:last-child{margin-top:1em}
 #themes button[aria-pressed=true],#themes button.preview{color:var(--red)}
 #themes button[aria-pressed=true]::before{content:"";position:absolute;left:-14px;top:calc(50% - 2px);
   width:4px;height:4px;background:currentColor;border-radius:50%}
@@ -50,27 +53,67 @@
 .fuge:not(.highlight,.themed) .node:is(.large,.largest){opacity:1}
 .highlight .line.selected{stroke:var(--red);stroke-width:1.2;opacity:.68}
 .node.selected,.node.neighbor{opacity:1;color:color-mix(in srgb,var(--red) 80%,var(--ink))}
-.node.selected{z-index:2;padding:4px 6px}
-.node.selected span{font-size:calc(var(--size) * var(--enlarge));max-width:min(calc(132px * var(--enlarge)),var(--label-limit))}
-.node.selected small{font-size:calc(9px * var(--enlarge))}
+.node.match{--magnify:var(--boost)}
+.node.selected{z-index:2;--magnify:var(--hover-size)}
+.node:is(.selected,.match) span{transform:scale(var(--magnify));transform-origin:center;background:var(--paper)}
+.node:is(.selected,.match) small{transform:translateY(calc((var(--magnify) - 1) * var(--half)));background:var(--paper)}
+.compact .node.selected small{position:absolute;top:100%}
 .themed .node:not(.match,.selected){opacity:.19}
 .themed .node.match{opacity:1;color:var(--red);z-index:1}
-.themed .node.match span{font-size:calc(var(--size) * var(--boost));max-width:calc(132px * var(--boost))}
-.themed .compact .node.match span{max-width:calc(94px * var(--boost))}
-.themed .node.match.selected span{font-size:calc(var(--size) * max(var(--enlarge), var(--boost) * 1.12));max-width:min(calc(132px * var(--enlarge)),var(--label-limit))}
 .themed .line:not(.selected){opacity:.045}
 .themed .line.match:not(.selected){opacity:.52;stroke:var(--red)}
 .themed .node.selected{z-index:3;opacity:1;color:var(--ink)}
+.themed.comparing .line:not(.match),.structures.comparing .line:not([data-voice=live]){display:none}
+.comparing .node.partial:not(.selected){opacity:.28}
+.comparing .node:not(.partial,.match,.selected){opacity:.1}
+.comparing .node.match{color:var(--red);text-shadow:0 0 12px #ffc27770}
+.comparing .node.match small{color:var(--ink)}
+
+/* The graph stays in place while each theme traces its own lines. */
+.movement{display:none}
+#themes [data-structures].manual::after{content:" ↻"}
+.structures #themes button[data-theme]:not(.preview,[aria-pressed=true],:hover,:focus-visible){opacity:.55}
+.structures #themes button.played:not(.preview){opacity:.8}
+.structures .node:not(.selected){background:none;opacity:1}
+.structures .node:not(.selected) small{visibility:hidden}
+.structures .node:not(.selected) span{opacity:.09}
+.structures .node::after{content:"";position:absolute;top:calc(50% + var(--dot));left:50%;width:4px;height:4px;
+  transform:translate(-50%,-50%);border-radius:50%;background:var(--muted);opacity:.5;pointer-events:none}
+.structures .node.selected::after{display:none}
+.structures .node[data-voice=echo]::after{background:var(--red);opacity:.78}
+.structures .node:is([data-voice=live],[data-voice=joint])::after{
+  opacity:1;background:var(--red);box-shadow:0 0 8px #fbc87899;transform:translate(-50%,-50%) scale(1.35)}
+.structures .node[data-voice=joint]::after{
+  background:#fff4d8;box-shadow:0 0 0 1px #ffcd8b88,0 0 9px #ffbc57;transform:translate(-50%,-50%) scale(1.9)}
+.structures .node:not(.selected)[data-voice=live] span{opacity:.64;color:var(--red)}
+.structures .node:not(.selected):is([data-voice=joint],.neighbor) span{
+  opacity:1;color:var(--ink);text-shadow:0 0 4px var(--paper),0 0 8px var(--paper)}
+.structures .line:not(.selected){opacity:.28;stroke:var(--muted);vector-effect:non-scaling-stroke}
+.structures .line[data-voice=echo]{opacity:.47;stroke:var(--red)}
+.structures .line[data-voice=bridge]{opacity:.66;stroke:var(--red)}
+.structures .line[data-voice=live],.structures .line.selected{opacity:.96;stroke:var(--red);stroke-width:1.4}
+@media(prefers-reduced-motion:no-preference){
+  .structures .node::after,.structures .line,.structures #themes button{
+    transition:opacity .65s,color .65s,stroke .65s,transform .65s,box-shadow .65s,background-color .65s}
+  .structures .node span{transition:opacity .65s,color .65s}
+  .structures:not(.comparing) .line[data-voice=live]{animation:trace 1.15s ease-out}
+  .structures.paused .line{animation-play-state:paused}
+  @keyframes trace{from{stroke-dasharray:0 1}to{stroke-dasharray:1 0}}
+}
 @media(max-width:850px),(max-height:520px){
   .fuge{--rail:0px}
   .bar .themes-toggle{display:flex;font-size:18px}
   .themed .themes-toggle{color:var(--red)}
+  .structures .themes-toggle{color:var(--red);min-width:0}
+  .structures .themes-toggle svg{flex:none}
+  .structures .movement{display:block;max-width:22vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:14px var(--latin),var(--serif)}
+  .structures .read-one{display:none}
   #themes{display:none;bottom:auto;max-height:calc(100% - 60px - env(safe-area-inset-bottom));width:min(245px,82vw);
     z-index:4;padding:10px 24px 16px 7vw;background:var(--paper);border:1px solid var(--rule);border-left:0;
     box-shadow:0 10px 24px #0004;font-size:16px}
   #themes.open{display:flex}
   #themes button{padding:10px 0}
-  #themes button:first-child{margin-bottom:.25em}
+  #themes [data-structures],#themes [data-theme="5"],#themes button:last-child{margin:0}
   .graph-head{gap:clamp(10px,3.8vw,22px)}
 }
 
