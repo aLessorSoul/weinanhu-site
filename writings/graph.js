@@ -55,15 +55,10 @@ function graphPage(){
   return `<section class="fugue">
     <nav class="bar graph-head" aria-label="${t('阅读导航','Reading navigation')}">
       <h1 tabindex="-1">${graphName()}</h1>
-      <button class="themes-toggle" aria-controls="themes" aria-expanded="false" aria-label="${t('选读','Reading paths')}">
-        ${icon('M3 5H21M3 12H16M3 19H19')}
-        <span class="movement"></span>
-      </button>
-      <a class="read-one" data-start href="#${pick()}">
-        ${icon('M12 6Q8 3 2 4v15q5-1 10 2 5-3 10-2V4Q16 3 12 6V21')}
-        ${t('读一篇','Read')}
-      </a>
-      ${languageLink()}
+      <button class="full-index" title="${t('返回全图','Show all works')}">${contentsLabel()}</button>
+      <button class="themes-toggle" aria-controls="themes" aria-expanded="false">${contentsLabel()}</button>
+      ${readingLinks()}
+      <span class="movement"></span>
       <div class="controls">
         <button data-tool="out" title="${t("缩小","Zoom out")}" aria-label="${t("缩小","Zoom out")}">${icon('M5 12H19')}</button>
         <button data-tool="reset" title="${t("恢复默认全图","Restore default view")}" aria-label="${t("恢复默认全图","Restore default view")}">${icon('M12 1V6M12 18V23M1 12H6M18 12H23M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0')}</button>
@@ -90,7 +85,7 @@ function graphPage(){
 
 // Scale the composition to the viewport, turning its long axis for portrait.
 // Relax only the label boxes that need extra space in the current typeface.
-function arrange(nodes,edges,width,height,corners,shuffle){
+function arrange(nodes,edges,width,height,corners,shuffle,topInset){
   const step=Math.sqrt(width*height/nodes.length);
   const pad=Math.max(7,Math.min(27,step*.34-15));
   const boxes=[...corners,...nodes];
@@ -104,7 +99,7 @@ function arrange(nodes,edges,width,height,corners,shuffle){
   function constrain(n){
     const xMax=width/2-n.w/2-12, yMax=height/2-n.h/2-10;
     n.x=Math.max(-xMax,Math.min(xMax,n.x));
-    n.y=Math.max(-yMax,Math.min(yMax,n.y));
+    n.y=Math.max(-yMax+topInset,Math.min(yMax,n.y));
   }
   // Only an explicit shuffle starts a new spring simulation.
   if(shuffle)for(let turn=0;turn<200;turn++){
@@ -204,15 +199,28 @@ function routeEdges(nodes,edges,width,height){
   }
 }
 
-let previousGraph;
+// Keep geometry and playback per history entry. Only the key goes in the URL's
+// history state, so browser Back can restore a view after a different one.
+const graphViews=new Map();
+let previousGraph,graphSerial=0;
+const nextGraphKey=()=>performance.timeOrigin+'-'+(++graphSerial);
 function mountGraph(returning){
   const root=$('.fugue'), atlas=$('.atlas'), world=$('.world'), paths=$('.paths');
+  let graphKey=history.state?.graphKey;
+  if(!root.inert&&!graphKey){
+    graphKey=nextGraphKey();
+    history.replaceState({...history.state,graphKey},'');
+  }
+  if(!root.inert&&previousGraph?.veiled&&location.hash==='#the-fugue'){
+    root.classList.add('unveiling');
+    returning=true;
+  }
   const rail=$('#themes'),toggle=$('.themes-toggle');
   const choices=[...rail.querySelectorAll('[data-theme]')];
   const structures=rail.querySelector('[data-structures]'),movement=$('.movement');
   let score=null,step=null;
-  let pinned=returning&&previousGraph?previousGraph.pinned:-1;
-  let second=returning&&previousGraph?previousGraph.second:-1;
+  const saved=graphViews.get(graphKey)??(returning&&!root.inert?previousGraph:null);
+  let pinned=saved?.pinned??-1,second=saved?.second??-1;
   let showing='',corners=[];
   const events=new AbortController();
   const on=(elem,type,fn,opts={})=>elem.addEventListener(type,fn,{...opts,signal:events.signal});
@@ -230,6 +238,12 @@ function mountGraph(returning){
     return {el,id:w.id,fixed,phase:i*2.39996%(2*Math.PI)};
   });
   const byId=new Map(nodes.map(n=>[n.id,n]));
+  // The text above the graph can light one title without triggering graph hover.
+  for(const a of document.querySelectorAll('.passages a')){
+    const node=byId.get(routeId(a.hash)).el;
+    const light=()=>node.classList.toggle('lit',a.matches(':hover,:focus-visible'));
+    for(const event of ['pointerenter','pointerleave','focus','blur'])on(a,event,light);
+  }
   const edges=pageLinks.map(([a,b])=>{
     const line=document.createElementNS(paths.namespaceURI,'path');
     line.setAttribute('class','line');
@@ -334,20 +348,32 @@ function mountGraph(returning){
     }
     for(const n of nodes)n.el.replaceChildren(n.el.children[0],n.el.children[1]);
     const box=atlas.getBoundingClientRect();
-    const left=Math.max(0,Math.max($('.language').getBoundingClientRect().right,$('.copyright').getBoundingClientRect().right)-box.left+8);
-    const right=box.right-Math.min($('.graph-head .controls').getBoundingClientRect().left,$('.graph-foot .controls').getBoundingClientRect().left)+8;
+    // Reserve the toolbar rows even while hidden behind the quotations.
+    const header=$('.graph-head'),footer=$('.graph-foot');
+    const topLeft=header.querySelector('[data-prelude]').getBoundingClientRect().right;
+    const bottomLeft=footer.querySelector('.copyright').getBoundingClientRect().right;
+    // On small screens the bar spans the full width. Treat its lower edge as
+    // the boundary so the collision solver cannot push titles above the bar.
+    const topInset=toggle.offsetWidth?Math.min(header.offsetHeight,height*.38):0;
+    const reserved=[];
+    for(const [bar,end,left] of [[header,-1,topLeft],[footer,1,bottomLeft]]){
+      if(end===-1&&topInset)continue;
+      const h=Math.min(bar.offsetHeight,height*.38);
+      const right=bar.querySelector('.controls').getBoundingClientRect().left;
+      if(left+8>box.left)reserved.push({w:left-box.left+8,h,side:-1,end});
+      reserved.push({w:box.right-right+8,h,side:1,end});
+    }
     const area=nodes.reduce((sum,n)=>sum+(n.w+7)*(n.h+6),0);
-    const available=Math.max(width*height*.5,width*height-(left+right)*100);
+    const available=Math.max(width*height*.5,width*(height-topInset)-reserved.reduce((sum,r)=>sum+r.w*r.h,0));
     fit=Math.min(1,Math.sqrt(available*.72/area),width/300,height/200);
     // On dense screens retry with more space rather than accepting collisions.
-    for(;;fit*=.92){
+    for(let attempt=0;;attempt++,fit*=.92){
       W=width/fit;H=height/fit;
-      corners=[];
-      for(const side of [-1,1])for(const end of [-1,1]){
-        const w=(side<0?left:right)/fit,h=Math.min(50,height*.24)/fit;
-        if(w)corners.push({fixed:true,w,h,x:side*(W-w)/2,y:end*(H-h)/2});
-      }
-      if(arrange(nodes,edges,W,H,corners,shuffle))break;
+      corners=reserved.map(r=>{
+        const w=r.w/fit,h=r.h/fit;
+        return {fixed:true,w,h,x:r.side*(W-w)/2,y:r.end*(H-h)/2};
+      });
+      if(arrange(nodes,edges,W,H,corners,shuffle,topInset/fit)||attempt>=12)break;
     }
     routeEdges(nodes,edges,W,H);
     x=y=0;scale=fit;
@@ -439,7 +465,22 @@ function mountGraph(returning){
       line.dataset.voice=internal?'live':bridge?'bridge':a.heard&&b.heard?'echo':'';
     }
   }
+  function remember(){
+    previousGraph={veiled:root.inert,width:atlas.clientWidth,height:atlas.clientHeight,compact:atlas.classList.contains('compact'),
+      W,H,x,y,fit,scale,paused,clock,shuffle,pinned,second,score,corners,points:nodes.map(({x,y})=>({x,y})),bends:edges.map(e=>e.bend)};
+    if(!graphKey)return;
+    graphViews.delete(graphKey);
+    graphViews.set(graphKey,previousGraph);
+    if(graphViews.size>32)graphViews.delete(graphViews.keys().next().value);
+  }
+  function changeMode(hash){
+    if(location.hash===hash)return;
+    remember();
+    graphKey=nextGraphKey();
+    history.pushState({from:location.hash,graphKey},'',hash);
+  }
   function startScore(saved){
+    changeMode('#structures');
     pinned=second=-1;
     showTheme();
     score=saved??{elapsed:paused?2000:0,manual:null};
@@ -447,10 +488,10 @@ function mountGraph(returning){
     paint();
     structures.setAttribute('aria-pressed','true');
     drawScore(scoreStep());
-    if(location.hash!=='#structures')history.replaceState(history.state,'','#structures');
   }
   function stopScore(){
     if(!score)return;
+    changeMode('#the-fugue');
     score=null;
     root.classList.remove('structures','comparing');
     paint();
@@ -459,7 +500,6 @@ function mountGraph(returning){
     structures.removeAttribute('title');
     for(const button of choices)button.classList.remove('played');
     showTheme(-1);
-    if(location.hash==='#structures')history.replaceState(history.state,'','#the-fugue');
   }
   function setOpen(open){
     rail.classList.toggle('open',open);
@@ -472,6 +512,7 @@ function mountGraph(returning){
     if(shuffle){shuffle=0;layout()}
     else{scale=fit;x=y=0;camera()}
   }
+  on($('.full-index'),'click',reset);
   on(toggle,'click',()=>setOpen(!rail.classList.contains('open')));
   on(structures,'click',()=>{
     if(score&&!score.manual)stopScore();
@@ -517,17 +558,20 @@ function mountGraph(returning){
     });
   }
   on(window,'keydown',e=>{
-    if(e.key!=='Escape'||e.target.closest('.find')||$('dialog[open]'))return;
+    if(root.inert||e.key!=='Escape'||e.target.closest('.find')||$('dialog[open],#site.open'))return;
     if(rail.classList.contains('open')){
       setOpen(false);
       toggle.focus();
-    }else if(score)stopScore();
+    }else if(score){
+      if(history.state?.from==='#the-fugue')history.back();
+      else stopScore();
+    }
     else if(pinned!==-1||root.classList.contains('themed')){
       pinned=second=-1;
       showTheme();
     }else return;
     e.preventDefault();
-  },true);
+  },{capture:true});
   function sizeHover(n){
     const width=(atlas.clientWidth-2*Math.abs(n.x*scale+x))/scale;
     const height=(atlas.clientHeight-2*Math.abs(n.y*scale+y))/scale;
@@ -603,8 +647,8 @@ function mountGraph(returning){
     if(tool==='shuffle'){shuffle=1+Math.random()*10000;layout()}
   });
   on(reduced,'change',()=>run(reduced.matches));
-  layout(returning?previousGraph:null);
-  if(location.hash==='#structures')startScore(returning&&previousGraph?previousGraph.score:null);
+  layout(saved);
+  if(location.hash==='#structures')startScore(saved?.score);
   run(paused);
   let size=atlas.clientWidth+'x'+atlas.clientHeight;
   const observer=new ResizeObserver(()=>{
@@ -616,8 +660,7 @@ function mountGraph(returning){
   });
   observer.observe(atlas);
   return ()=>{
-    previousGraph={width:atlas.clientWidth,height:atlas.clientHeight,compact:atlas.classList.contains('compact'),
-      W,H,x,y,fit,scale,paused,clock,shuffle,pinned,second,score,corners,points:nodes.map(({x,y})=>({x,y})),bends:edges.map(e=>e.bend)};
+    remember();
     events.abort();observer.disconnect();cancelAnimationFrame(frame);
   };
 }

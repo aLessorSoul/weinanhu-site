@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {buildPages} from './_build-pages.mjs';
+import titles from './writings/titles.js';
 
 test('academic-only builds and private previews keep separate navigation and search',t=>{
   const dir=mkdtempSync('/tmp/weinan-test-');
@@ -53,10 +54,14 @@ test('academic-only builds and private previews keep separate navigation and sea
   assert.ok(index.every(item=>item.href&&!item.href.includes('/writings/')));
   assert.ok(index.some(item=>item.href==='/research/#ownership'&&item.text.includes('Steam')));
   const entries=JSON.parse(read(preview,'search.json'));
-  assert.ok(entries.some(item=>item.href==='/writings/?lang=en#the-fugue'&&item.title==='the Fugue'));
+  assert.ok(entries.some(item=>item.href==='/writings/?lang=en'&&item.title==='the Fugue'));
   assert.equal(entries.find(item=>item.id===1).zh,'新名');
   assert.ok(entries.find(item=>item.id===1).aliases.includes('旧名1'));
-  for(const lang of ['en','zh'])assert.ok(entries.some(item=>item.href==='/writings/?lang='+lang+'#the-fugue'));
+  for(const lang of ['en','zh']){
+    const href='/writings/?lang='+lang;
+    assert.ok(entries.some(item=>item.href===href));
+    for(const html of [reader,read(preview,'index.html')])assert.ok(html.includes('href="'+href+'"'));
+  }
 });
 
 test('the published reader keeps academic indexing and loads the approved edition only',
@@ -72,6 +77,20 @@ test('the published reader keeps academic indexing and loads the approved editio
   assert.match(read('writings/index.html'),/noindex,nofollow,nosnippet,noimageindex/);
   assert.doesNotMatch(read('sitemap.xml'),/writings|photos/);
   const stories=new Map(JSON.parse(read('search.json')).map(row=>[row.id,row]));
+  assert.deepEqual(titles.prelude.map(p=>p.id),[137,213,212]);
+  for(const p of titles.prelude){
+    for(const lang of ['en','zh']){
+      const {parts}=JSON.parse(read('writings/entries/'+p.id+'.'+lang+'.json'));
+      const [paragraph,start,end]=p[lang];
+      const excerpt=parts[p.id][paragraph].slice(start,end);
+      assert.equal(excerpt.length,end-start);
+      assert.match(excerpt,lang==='zh'?/。$/:/\.$/);
+      if(lang==='zh')for(const [at,mode] of p.breaks){
+        assert.ok(at>0&&at<excerpt.length);
+        if(mode!=='narrow')assert.match(excerpt[at-1],/[。，]/);
+      }
+    }
+  }
   assert.equal(stories.get(19).zh,'怪兽(12.9)');
   assert.equal(stories.get(221).zh,'怪兽(17.2)');
   assert.equal(stories.get(221).title,'The Monster (17.2)');

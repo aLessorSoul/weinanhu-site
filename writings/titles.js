@@ -55,4 +55,11 @@ function groupDate(parts){
   const first=parts[0].date,last=parts.at(-1).date;
   return first===last?first:first+'–'+last;
 }
-if(typeof module!=='undefined')module.exports={groups,titleFor,groupDate};
+// Paragraph and character ranges in the pinned edition, plus Chinese line
+// breaks for different measures. Keep the prose in the reader files.
+const prelude=[
+  {id:137,zh:[15,0,38],en:[13,183,301],breaks:[[18,'both']]},
+  {id:213,zh:[7,0,56],en:[7,0,224],breaks:[[15,'narrow'],[28,'both'],[37,'narrow']]},
+  {id:212,zh:[1,47,88],en:[1,167,328],breaks:[[16,'narrow'],[23,'wide'],[28,'narrow']]}
+];
+if(typeof module!=='undefined')module.exports={groups,titleFor,groupDate,prelude};

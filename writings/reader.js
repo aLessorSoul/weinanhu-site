@@ -77,6 +77,16 @@ function pick(exclude){
 const icon = d=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
 const back = icon('M21 12H3m7-7-7 7 7 7');
 const random = icon('M2 6H5C11 6 13 18 18 18H22M18 14l4 4-4 4M2 18H5Q8 18 10 14M14 9Q16 6 18 6H22M18 2l4 4-4 4');
+function contentsLabel(){
+  return icon('M4 6h.5M9 6h11M4 12h.5M9 12h11M4 18h.5M9 18h11')+' '+t('目录','Index');
+}
+function preludeName(){return t('刚刚的三段引文','three quotes before')}
+function readingLinks(id){
+  const label=id?t('换一篇','Read another'):t('读一篇','Read');
+  return `${languageLink()}
+    <a class="read-one" data-start href="#${pick(id)}" aria-label="${label}" title="${label}">${random}<span>${id&&english?'Another':label}</span></a>
+    <a data-prelude href="?lang=${t('zh','en')}">${preludeName()}</a>`;
+}
 function leaf(id,position,snippet){
   const w = lookup.get(id);
   return '<a class="leaf" data-position="'+position+'" href="#'+id+'"><small>'+w.date+'</small><strong>'+escapeText(w.title)+'</strong><span>'+escapeText(snippet||"")+'</span></a>';
@@ -115,7 +125,7 @@ function reading(w,from,{photo,snippets}){
   const backLabel=back+' '+t('返回','Back');
   const link=from?'<button data-back>'+backLabel+'</button>':'<a href="#the-fugue">'+backLabel+'</a>';
   const bar=`<nav class="bar" aria-label="${t('阅读导航','Reading navigation')}">
-    ${link}${languageLink()}<a href="#${pick(w.id)}">${random} ${t('换一篇','Read another')}</a>
+    ${link}${readingLinks(w.id)}
   </nav>`;
   const related=neighbors.get(w.id),label=t('关联篇目','Related');
   const side=parity=>'<div class="side">'+related.map((id,i)=>i%2===parity?leaf(id,i,snippets[id]):'').join('')+'</div>';
@@ -156,6 +166,38 @@ window.addEventListener('scroll',drift,{passive:true});
 window.addEventListener('resize',drift);
 let pending;
 const knownPages=new Set(collection.map(w=>pageId(w.id)));
+const openingChapters=new Map();
+async function loadChapter(id,lang,signal){
+  const path='entries/'+id+'.'+lang+'.json';
+  if(openingChapters.has(path))return openingChapters.get(path);
+  const response=await fetch(path,{signal,cache:'no-store'});
+  if(!response.ok)throw Error('Unavailable');
+  const chapter=await response.json();
+  if(!/^[a-f0-9-]+\.webp$/.test(chapter.photo.url))throw Error('Invalid photo');
+  if(prelude.some(p=>p.id===id))openingChapters.set(path,chapter);
+  return chapter;
+}
+function loadPassages(lang,signal){
+  return Promise.all(prelude.map(async p=>{
+    const {parts}=await loadChapter(p.id,lang,signal);
+    const [paragraph,start,end]=p[lang];
+    const text=parts[p.id][paragraph].slice(start,end);
+    let passage='',offset=0;
+    for(const [at,mode] of lang==='zh'?p.breaks:[]){
+      passage+=escapeText(text.slice(offset,at))+'<br class="'+mode+'">';
+      offset=at;
+    }
+    return '<a href="#'+p.id+'">'+passage+escapeText(text.slice(offset))+'</a>';
+  }));
+}
+function preludePage(passages){
+  return `<div class="prelude">
+    <nav class="bar" aria-label="${t('阅读导航','Reading navigation')}">
+      <a href="#the-fugue">${contentsLabel()}</a>${languageLink()}
+    </nav>
+    <div class="passages">${passages.join('')}</div>
+  </div>`;
+}
 async function render(switching=false,progress=null){
   if(location.hash==='#the-fuge')history.replaceState(history.state,'','#the-fugue');
   pending?.abort();
@@ -163,15 +205,13 @@ async function render(switching=false,progress=null){
   const requested=routeId(location.hash);
   const id=pageId(requested);
   const lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'zh';
-  let chapter;
-  if(knownPages.has(id)){
+  let chapter,opening;
+  if(!requested||knownPages.has(id)){
     view.setAttribute('aria-busy','true');
     try{
-      const response=await fetch('entries/'+id+'.'+lang+'.json',{signal:request.signal,cache:'no-store'});
-      if(!response.ok)throw Error('Unavailable');
-      chapter=await response.json();
+      if(!requested)opening=await loadPassages(lang,request.signal);
+      else chapter=await loadChapter(id,lang,request.signal);
       if(request.signal.aborted)return;
-      if(!/^[a-f0-9-]+\.webp$/.test(chapter.photo.url))throw Error('Invalid photo');
     }catch{
       if(request.signal.aborted)return;
       unmountGraph?.();
@@ -192,7 +232,7 @@ async function render(switching=false,progress=null){
   const w=lookup.get(id);
   current=w;
   const section=w?.parts?.find(part=>part.id===requested);
-  document.title=[section?.title,w?.title,graphName(),'Weinan Hu'].filter(Boolean).join(' · ');
+  document.title=[section?.title,opening?preludeName():w?.title,graphName(),'Weinan Hu'].filter(Boolean).join(' · ');
   const photo=chapter?.photo??graphPhoto;
   const rgb=photo.tone.split(' ').map(Number);
   const brightness=.21*rgb[0]+.72*rgb[1]+.07*rgb[2];
@@ -200,9 +240,14 @@ async function render(switching=false,progress=null){
   // Keep the hue, cap the luminance behind the prose and soften pale skies.
   document.body.style.setProperty('--tint',Math.min(44,5700/Math.max(1,brightness))+'%');
   document.body.style.setProperty('--exposure',Math.min(1,128/Math.max(1,brightness)));
-  view.innerHTML=w?reading(w,history.state?.from,chapter):graphPage();
+  view.innerHTML=w?reading(w,history.state?.from,chapter):graphPage()+(opening?preludePage(opening):'');
   if(!w){
-    $('.fugue').style.setProperty('--cover','url("photos/'+photo.url+'")');
+    const graph=$('.fugue');
+    graph.style.setProperty('--cover','url("photos/'+photo.url+'")');
+    if(opening){
+      graph.inert=true;
+      view.insertAdjacentHTML('afterbegin','<h1 class="sr-only" tabindex="-1">'+preludeName()+'</h1>');
+    }
     unmountGraph=mountGraph(switching||history.state?.visited);
   }else{
     const [x,y]=photo.frame;
@@ -248,14 +293,17 @@ document.addEventListener('click',e=>{
     render(true,progress);
     return;
   }
-  const a=e.target.closest('a[href^="#"]');
+  const a=e.target.closest('a[href^="#"],a[data-prelude]');
   if(!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)return;
   e.preventDefault();
   if(a.closest('dialog')) direction=1;
   if(a.classList.contains('leaf')) direction=a.getBoundingClientRect().left<innerWidth/2?-1:1;
   if(a.hash===location.hash)return;
-  history.replaceState({...history.state,y:scrollY,visited:true},'');
-  if(a.hash!==location.hash) history.pushState({from:location.hash||'#the-fugue'},'',a.hash);
+  // Return to the same graph with the passages removed, including on browser Back.
+  if(!location.hash&&knownPages.has(pageId(routeId(a.hash)))){
+    history.replaceState({visited:true},'','#the-fugue');
+  }else history.replaceState({...history.state,y:scrollY,visited:true},'');
+  history.pushState({from:location.hash||'#the-fugue'},'',a.href);
   render();
 });
 window.addEventListener('popstate',()=>render());

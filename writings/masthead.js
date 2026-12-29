@@ -46,7 +46,7 @@
     const normalize=s=>s.normalize('NFKD').replace(/\p{M}/gu,'').replace(/[’‘]/g,"'").toLowerCase();
     function validTarget(item){
       if(item.id!=null)return /^[a-z0-9-]+$/i.test(String(item.id));
-      return typeof item.href==='string' && /^\/(?:cv\/|research\/(?:#[\w-]+)?|writings\/\?lang=(?:zh|en)#the-fugue)?$/.test(item.href);
+      return typeof item.href==='string' && /^\/(?:cv\/|research\/(?:#[\w-]+)?|writings\/\?lang=(?:zh|en))?$/.test(item.href);
     }
     let index;
     function loadIndex(){

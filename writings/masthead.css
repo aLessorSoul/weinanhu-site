@@ -1,5 +1,6 @@
 :root{
   --masthead:46px;
+  --page-inset:clamp(26px,5vw,110px);
   color-scheme:dark;
   --paper:#211b17;--shadow:#120e0b;
   --ink:#f8f3ea;--muted:#cdbfae;--red:#f0c699;--rule:#d8c6b038;
@@ -10,7 +11,7 @@ body:has(> .masthead){padding-top:var(--masthead)}
   --accent:var(--red,#205983);
   /* Keep the same width when a page gains a scrollbar. */
   position:fixed;top:0;left:0;width:100vw;z-index:1030;
-  height:var(--masthead);padding:0 clamp(26px,5vw,110px);
+  height:var(--masthead);padding:0 var(--page-inset);
   --gap:clamp(20px,2.4vw,48px);
   display:flex;align-items:center;gap:var(--gap);font:15px Arial,sans-serif;
   color:var(--ink,#212529);background:color-mix(in srgb,var(--surface) 86%,transparent);
@@ -37,6 +38,7 @@ body:has(> .masthead){padding-top:var(--masthead)}
 @media(min-width:761px){
   #site [data-entry]::before{content:attr(data-other);content:attr(data-other) / "";visibility:hidden}
   #site [data-entry=en]{margin-inline-start:clamp(6px,5vw - 32px,16px)}
+  #site [data-entry=zh]{min-width:8em}
 }
 @media(min-width:761px) and (prefers-reduced-motion:no-preference){
   .masthead-transition #site{--travel:18px;--duration:.9s}
@@ -73,8 +75,8 @@ body:has(> .masthead){padding-top:var(--masthead)}
   .masthead{--gap:16px}
 }
 @media(max-width:760px){
-  :root{--masthead:38px}
-  .masthead{padding:0 6vw;--gap:6px}
+  :root{--masthead:38px;--page-inset:6vw}
+  .masthead{--gap:6px}
   .masthead .brand{font-size:20px}
   .masthead .menu{order:1;display:flex;font-size:20px;padding:7px 0 7px 12px;border:0;background:none;cursor:pointer}
   #site{display:none}

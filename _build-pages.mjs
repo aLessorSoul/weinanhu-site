@@ -130,8 +130,8 @@ export function buildPages(out,book,titles,edition){
   }
   if(book){
     index.push(
-      {title:'the Fugue',aliases:['Fiction','stories'],href:'/writings/?lang=en#the-fugue',section:'Fiction'},
-      {title:'我胡写的故事们',aliases:['小说','故事'],href:'/writings/?lang=zh#the-fugue',section:'小说'},
+      {title:'the Fugue',aliases:['Fiction','stories'],href:'/writings/?lang=en',section:'Fiction'},
+      {title:'我胡写的故事们',aliases:['小说','故事'],href:'/writings/?lang=zh',section:'小说'},
       ...fictionIndex(book,titles)
     );
   }
