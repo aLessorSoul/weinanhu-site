@@ -1,10 +1,10 @@
-.fuge{height:calc(100vh - var(--masthead));height:calc(100dvh - var(--masthead));position:relative;font:14px var(--sans);color:var(--muted);background:var(--paper);isolation:isolate}
-.fuge::after{content:"";position:absolute;inset:0;pointer-events:none;
+.fugue{height:calc(100vh - var(--masthead));height:calc(100dvh - var(--masthead));position:relative;font:14px var(--sans);color:var(--muted);background:var(--paper);isolation:isolate}
+.fugue::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:var(--cover) center 30%/cover no-repeat;opacity:.115;mix-blend-mode:screen;filter:sepia(.7);
   mask-image:linear-gradient(transparent,#0009 27%,#000 73%,transparent)}
 @media(max-aspect-ratio:1/1){
   /* A square photo needs extra height to shift the flock up in portrait. */
-  .fuge::after{background-size:auto 114%;background-position:center bottom}
+  .fugue::after{background-size:auto 114%;background-position:center bottom}
 }
 .graph-head h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .graph-foot,.controls,.controls button{display:flex;align-items:center}
@@ -17,7 +17,7 @@
 .controls{gap:4px;margin-left:auto}
 .controls button{width:38px;height:40px;justify-content:center;font-size:17px}
 .controls [data-tool=shuffle]{width:auto;margin-left:6px;font-size:inherit}
-.fuge{--rail:clamp(182px,16vw,270px)}
+.fugue{--rail:clamp(182px,16vw,270px)}
 #themes{position:absolute;left:0;top:52px;bottom:calc(48px + env(safe-area-inset-bottom));width:var(--rail);
   z-index:2;display:flex;flex-direction:column;justify-content:safe center;overflow:auto;overscroll-behavior:contain;
   padding:6px 6px 6px min(5vw,calc(var(--rail) - 145px));font:clamp(14px,1.1vw,18px)/1.4 var(--latin),var(--serif)}
@@ -50,7 +50,7 @@
 .compact .node:not(.selected) small{display:none}
 .node,.line{transition:opacity .2s,color .2s,stroke .2s}
 .node{opacity:.56}
-.fuge:not(.highlight,.themed) .node:is(.large,.largest){opacity:1}
+.fugue:not(.highlight,.themed) .node:is(.large,.largest){opacity:1}
 .highlight .line.selected{stroke:var(--red);stroke-width:1.2;opacity:.68}
 .node.selected,.node.neighbor{opacity:1;color:color-mix(in srgb,var(--red) 80%,var(--ink))}
 .node.match{--magnify:var(--boost)}
@@ -101,7 +101,7 @@
   @keyframes trace{from{stroke-dasharray:0 1}to{stroke-dasharray:1 0}}
 }
 @media(max-width:850px),(max-height:520px){
-  .fuge{--rail:0px}
+  .fugue{--rail:0px}
   .bar .themes-toggle{display:flex;font-size:18px}
   .themed .themes-toggle{color:var(--red)}
   .structures .themes-toggle{color:var(--red);min-width:0}

@@ -53,9 +53,10 @@ test('academic-only builds and private previews keep separate navigation and sea
   assert.ok(index.every(item=>item.href&&!item.href.includes('/writings/')));
   assert.ok(index.some(item=>item.href==='/research/#ownership'&&item.text.includes('Steam')));
   const entries=JSON.parse(read(preview,'search.json'));
+  assert.ok(entries.some(item=>item.href==='/writings/?lang=en#the-fugue'&&item.title==='the Fugue'));
   assert.equal(entries.find(item=>item.id===1).zh,'新名');
   assert.ok(entries.find(item=>item.id===1).aliases.includes('旧名1'));
-  for(const lang of ['en','zh'])assert.ok(entries.some(item=>item.href==='/writings/?lang='+lang+'#the-fuge'));
+  for(const lang of ['en','zh'])assert.ok(entries.some(item=>item.href==='/writings/?lang='+lang+'#the-fugue'));
 });
 
 test('the published reader keeps academic indexing and loads the approved edition only',
@@ -71,6 +72,15 @@ test('the published reader keeps academic indexing and loads the approved editio
   assert.match(read('writings/index.html'),/noindex,nofollow,nosnippet,noimageindex/);
   assert.doesNotMatch(read('sitemap.xml'),/writings|photos/);
   const stories=new Map(JSON.parse(read('search.json')).map(row=>[row.id,row]));
+  assert.equal(stories.get(19).zh,'怪兽(12.9)');
+  assert.equal(stories.get(221).zh,'怪兽(17.2)');
+  assert.equal(stories.get(221).title,'The Monster (17.2)');
+  for(const lang of ['zh','en']){
+    const entry=id=>JSON.parse(read('writings/entries/'+id+'.'+lang+'.json'));
+    const monster=entry(221);
+    assert.equal(monster.parts[221].length,3);
+    assert.ok(monster.snippets[19]&&entry(19).snippets[221]);
+  }
   assert.equal(stories.get(352).zh,'存在');
   assert.equal(stories.get(209).zh,'快(25.9)');
   assert.equal(stories.get(209).title,'The Hurry (25.9)');
@@ -92,9 +102,9 @@ test('the published reader keeps academic indexing and loads the approved editio
     for(const id of Object.keys(parts))ids.add(id);
     photos.add(photo.url);
   }
-  assert.equal(ids.size,162);
+  assert.equal(ids.size,163);
   assert.ok(!ids.has('201')&&!ids.has('71'));
-  assert.equal(entries.length,312);
+  assert.equal(entries.length,314);
   assert.deepEqual(new Set(readdirSync(join(dir,'writings/photos'))),photos);
 });
 

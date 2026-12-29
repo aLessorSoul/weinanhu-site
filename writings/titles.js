@@ -14,7 +14,8 @@ const readingTitles=new Map([
   [212,['空旷的城市','The Wide-Open City']],
   [352,['存在','Existence']], [351,['二','II']]
 ]);
-const repeatedTitles=new Map();
+const repeatedTitles=new Map([19,221].map(id=>[id,{zh:'怪兽',en:'The Monster'}]));
+// These groups also had numbered titles in the previous edition.
 for(const [zh,en,ids] of [
   ['时间与谜题','Time and Riddles',[7,9]],
   ['细节','Details',[32,46]],
@@ -43,7 +44,7 @@ function titleFor({id,date,title,enTitle}){
     return {zh,en,aliases};
   }
   const {zh,en,i}=repeatedTitles.get(id);
-  aliases.push(zh+'·'+'一二三四五六'[i],en+' '+['I','II','III','IV','V','VI'][i]);
+  if(i!==undefined)aliases.push(zh+'·'+'一二三四五六'[i],en+' '+['I','II','III','IV','V','VI'][i]);
   if(date==='2014 年初')return {zh:zh+'(14年初)',en:en+' (early 2014)',aliases};
   const month=date.replace('≈ ','≈').replace(/20(\d\d)\.0?/, '$1.');
   const stamp=month+(manuscriptDays.has(id)?'.'+manuscriptDays.get(id):'');

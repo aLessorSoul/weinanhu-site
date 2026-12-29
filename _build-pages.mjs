@@ -37,7 +37,7 @@ function copyEdition(source,destination){
     hash.update(name+'\0'+createHash('sha256').update(bytes).digest('hex')+'\n');
     return bytes;
   });
-  assert.equal(hash.digest('hex'),'d01534884464053dd986a6be8ae40b1c876063ac48f75cb88532f3fd1056aaa7','Unreviewed reading edition');
+  assert.equal(hash.digest('hex'),'94efbc3c426a7bda126020e521765278e9eb057617cb452cda0cbe370ccd6fb5','Unreviewed reading edition');
   for(const dir of ['entries','photos'])mkdirSync(join(destination,dir));
   files.forEach((name,i)=>writeFileSync(join(destination,name),data[i]));
   return JSON.parse(data[0].toString().match(/^const collection = (.*);$/m)[1]);
@@ -130,8 +130,8 @@ export function buildPages(out,book,titles,edition){
   }
   if(book){
     index.push(
-      {title:'the Fuge',aliases:['Fiction','stories'],href:'/writings/?lang=en#the-fuge',section:'Fiction'},
-      {title:'我胡写的故事们',aliases:['小说','故事'],href:'/writings/?lang=zh#the-fuge',section:'小说'},
+      {title:'the Fugue',aliases:['Fiction','stories'],href:'/writings/?lang=en#the-fugue',section:'Fiction'},
+      {title:'我胡写的故事们',aliases:['小说','故事'],href:'/writings/?lang=zh#the-fugue',section:'小说'},
       ...fictionIndex(book,titles)
     );
   }

@@ -103,7 +103,7 @@ function articleText(w){
   if(english && w.credit==='codex')notes.push(w.id===54?'Second part translated by OpenAI Codex':'Translated by OpenAI Codex');
   if(english && w.credit==='continued')notes.push('Continuation translated by OpenAI Codex');
   const footer=notes.map(s=>'<p>'+inline(s)+'</p>');
-  footer.push('<a class="bookname" href="#the-fuge">'+graphName()+'</a>',rightsButton());
+  footer.push('<a class="bookname" href="#the-fugue">'+graphName()+'</a>',rightsButton());
   const lang=w.credit==='original'?'en':document.documentElement.lang;
   return '<div class="prose'+(w.id===5?' canon':'')+'" lang="'+lang+'">'+paragraphs.join('')+'</div><footer>'+footer.join('')+'</footer>';
 }
@@ -113,7 +113,7 @@ function illustration(photo){
 }
 function reading(w,from,{photo,snippets}){
   const backLabel=back+' '+t('返回','Back');
-  const link=from?'<button data-back>'+backLabel+'</button>':'<a href="#the-fuge">'+backLabel+'</a>';
+  const link=from?'<button data-back>'+backLabel+'</button>':'<a href="#the-fugue">'+backLabel+'</a>';
   const bar=`<nav class="bar" aria-label="${t('阅读导航','Reading navigation')}">
     ${link}${languageLink()}<a href="#${pick(w.id)}">${random} ${t('换一篇','Read another')}</a>
   </nav>`;
@@ -157,6 +157,7 @@ window.addEventListener('resize',drift);
 let pending;
 const knownPages=new Set(collection.map(w=>pageId(w.id)));
 async function render(switching=false,progress=null){
+  if(location.hash==='#the-fuge')history.replaceState(history.state,'','#the-fugue');
   pending?.abort();
   const request=pending=new AbortController();
   const requested=routeId(location.hash);
@@ -177,7 +178,7 @@ async function render(switching=false,progress=null){
       unmountGraph=null;
       current=null;
       titleSize.disconnect();
-      view.innerHTML='<div class="bar"><a href="#the-fuge">'+(lang==='en'?'Back to index':'返回目录')+'</a><button type="button">'+(lang==='en'?'Retry':'重试')+'</button></div>';
+      view.innerHTML='<div class="bar"><a href="#the-fugue">'+(lang==='en'?'Back to index':'返回目录')+'</a><button type="button">'+(lang==='en'?'Retry':'重试')+'</button></div>';
       view.querySelector('button').onclick=()=>render();
       return;
     }finally{
@@ -201,7 +202,7 @@ async function render(switching=false,progress=null){
   document.body.style.setProperty('--exposure',Math.min(1,128/Math.max(1,brightness)));
   view.innerHTML=w?reading(w,history.state?.from,chapter):graphPage();
   if(!w){
-    $('.fuge').style.setProperty('--cover','url("photos/'+photo.url+'")');
+    $('.fugue').style.setProperty('--cover','url("photos/'+photo.url+'")');
     unmountGraph=mountGraph(switching||history.state?.visited);
   }else{
     const [x,y]=photo.frame;
@@ -254,7 +255,7 @@ document.addEventListener('click',e=>{
   if(a.classList.contains('leaf')) direction=a.getBoundingClientRect().left<innerWidth/2?-1:1;
   if(a.hash===location.hash)return;
   history.replaceState({...history.state,y:scrollY,visited:true},'');
-  if(a.hash!==location.hash) history.pushState({from:location.hash||'#the-fuge'},'',a.hash);
+  if(a.hash!==location.hash) history.pushState({from:location.hash||'#the-fugue'},'',a.hash);
   render();
 });
 window.addEventListener('popstate',()=>render());

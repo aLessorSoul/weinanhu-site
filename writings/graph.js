@@ -34,10 +34,10 @@ const composition={
   204:[202,-68], 205:[284,20], 206:[54,337], 207:[-212,109], 208:[-408,-103],
   209:[223,263], 210:[371,170], 211:[-402,212], 212:[415,-158], 213:[-411,-170],
   214:[-340,154], 215:[396,-9], 216:[10,-327], 217:[-416,-228], 218:[167,-245],
-  219:[-63,-256], 220:[-111,90], 302:[-237,-372], 342:[-136,-312], 347:[-576,-197],
+  219:[-63,-256], 220:[-111,90], 221:[-58,35], 302:[-237,-372], 342:[-136,-312], 347:[-576,-197],
   352:[-372,93], 380:[-462,-58], destruction:[439,-67],
 };
-function graphName(){return t('我胡写的故事们','the Fuge')}
+function graphName(){return t('我胡写的故事们','the Fugue')}
 const groupOf=new Map(groups.flatMap(g=>g.ids.map(id=>[id,g.id])));
 const pageId=id=>groupOf.get(id)??id;
 const pathsByTheme=themes.map(([,,ids])=>new Set(ids.map(pageId)));
@@ -52,7 +52,7 @@ for(const pair of connections){
 }
 
 function graphPage(){
-  return `<section class="fuge">
+  return `<section class="fugue">
     <nav class="bar graph-head" aria-label="${t('阅读导航','Reading navigation')}">
       <h1 tabindex="-1">${graphName()}</h1>
       <button class="themes-toggle" aria-controls="themes" aria-expanded="false" aria-label="${t('选读','Reading paths')}">
@@ -71,7 +71,7 @@ function graphPage(){
       </div>
     </nav>
     <nav id="themes" aria-label="${t('选读','Reading paths')}">
-      <button data-theme="-1" lang="en">the Fuge</button>
+      <button data-theme="-1" lang="en">the Fugue</button>
       <button data-structures lang="en" aria-pressed="false">Structures</button>
       ${themes.map(([zh,en],i)=>`<button data-theme="${i}">${escapeText(t(zh,en))}</button>`).join('')}
     </nav>
@@ -206,7 +206,7 @@ function routeEdges(nodes,edges,width,height){
 
 let previousGraph;
 function mountGraph(returning){
-  const root=$('.fuge'), atlas=$('.atlas'), world=$('.world'), paths=$('.paths');
+  const root=$('.fugue'), atlas=$('.atlas'), world=$('.world'), paths=$('.paths');
   const rail=$('#themes'),toggle=$('.themes-toggle');
   const choices=[...rail.querySelectorAll('[data-theme]')];
   const structures=rail.querySelector('[data-structures]'),movement=$('.movement');
@@ -459,7 +459,7 @@ function mountGraph(returning){
     structures.removeAttribute('title');
     for(const button of choices)button.classList.remove('played');
     showTheme(-1);
-    if(location.hash==='#structures')history.replaceState(history.state,'','#the-fuge');
+    if(location.hash==='#structures')history.replaceState(history.state,'','#the-fugue');
   }
   function setOpen(open){
     rail.classList.toggle('open',open);
