@@ -27,8 +27,7 @@ function setEdition(chapter){
   english=new URLSearchParams(location.search).get('lang')==='en';
   document.documentElement.lang=t('zh-CN','en');
   const entries=collection.map(w=>{
-    const aliases=[w.title,w.enTitle];
-    const [zh,en]=readingTitles.get(w.id)||aliases;
+    const {zh,en,aliases}=titleFor(w);
     const enDate=w.date.replace('未定年','Undated').replace('2014 年初','Early 2014').replace('2018.11 以后','After 2018.11');
     return {...w,aliases,title:t(zh,en),alternate:t(en,zh),
       lines:chapter?.parts[w.id]??[],
@@ -42,14 +41,14 @@ function setEdition(chapter){
       aliases:parts.flatMap(part=>part.aliases),typed:parts.some(part=>part.typed),
       date:groupDate(parts)};
     if(g.sections)return {...volume,parts};
-    // Keep distinct subtitles. A repeated volume title needs only its suffix.
+    // Keep dated titles intact. Strip the volume prefix from chapter names.
     const texts=parts.map(splitText);
     const closing=texts.findLast(text=>text.notes.length);
     const lines=[],headings=new Map();
     texts.forEach(({body},i)=>{
       const title=parts[i].title;
-      const prefix=volume.title+t('·',' ');
-      headings.set(lines.length,title.startsWith(prefix)?title.slice(prefix.length).replace(/^• /,''):title);
+      const prefix=volume.title+t('·',' • ');
+      headings.set(lines.length,title.startsWith(prefix)?title.slice(prefix.length):title);
       lines.push(...body);
     });
     if(closing)lines.push(...closing.notes);

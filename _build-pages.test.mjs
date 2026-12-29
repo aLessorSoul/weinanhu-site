@@ -12,7 +12,7 @@ test('academic-only builds and private previews keep separate navigation and sea
   // No manuscripts, photographs or application documents are needed in CI.
   const titles={
     groups:[{id:1,ids:[1,2],sections:true,zh:'合集',en:'Collection'}],
-    readingTitles:new Map([[1,['新名','New name']],[2,['二','II']]])
+    titleFor:({id})=>id===1?{zh:'新名',en:'New name'}:{zh:'二',en:'II'}
   };
   const book=[1,2,3].map(id=>({id,date:'2018',title:'旧名'+id,enTitle:'Test '+id}));
   buildPages(site);
@@ -70,7 +70,16 @@ test('the published reader keeps academic indexing and loads the approved editio
   }
   assert.match(read('writings/index.html'),/noindex,nofollow,nosnippet,noimageindex/);
   assert.doesNotMatch(read('sitemap.xml'),/writings|photos/);
-  assert.ok(JSON.parse(read('search.json')).some(row=>row.id===352&&row.zh==='存在'));
+  const stories=new Map(JSON.parse(read('search.json')).map(row=>[row.id,row]));
+  assert.equal(stories.get(352).zh,'存在');
+  assert.equal(stories.get(209).zh,'快(25.9)');
+  assert.equal(stories.get(209).title,'The Hurry (25.9)');
+  assert.ok(stories.get(209).aliases.includes('快·六'));
+  assert.deepEqual([85,86].map(id=>stories.get(id).zh),['快(15.6.1)','快(15.6.10)']);
+  assert.equal(stories.get(32).zh,'细节(14年初)');
+  assert.equal(stories.get(342).zh,'背影(≈18.7)');
+  assert.equal(stories.get(7).zh,'时间与谜题(12.5)');
+  assert.ok(stories.get(54).aliases.includes('说故事的人(14.5)'));
   const catalog=read('writings/catalog.js');
   assert.doesNotMatch(catalog,/"(?:lines|enLines)":/);
   const entries=readdirSync(join(dir,'writings/entries'));

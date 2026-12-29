@@ -148,17 +148,17 @@ export function buildPages(out,book,titles,edition){
 function fictionIndex(book,titles){
   const fiction=[];
   const grouped=new Set(titles.groups.flatMap(g=>g.ids));
-  for(const {id,date,title,enTitle} of book){
+  for(const work of book){
+    const {id,date}=work;
     if(grouped.has(id))continue;
-    const aliases=[title,enTitle];
-    const [zh,en]=titles.readingTitles.get(id)||aliases;
-    fiction.push({id,date,zh,title:en,aliases:aliases.filter(s=>s!==zh&&s!==en)});
+    const {zh,en,aliases}=titles.titleFor(work);
+    fiction.push({id,date,zh,title:en,aliases:[...new Set(aliases)].filter(s=>s!==zh&&s!==en)});
   }
   for(const {id,zh,en,ids,sections} of titles.groups){
     const parts=ids.map(part=>book.find(w=>w.id===part));
     if(sections){
       for(const part of parts){
-        const [name,title]=titles.readingTitles.get(part.id);
+        const {zh:name,en:title}=titles.titleFor(part);
         const aliases=[part.title,part.enTitle,String(part.id)];
         if(part.id===id)aliases.push(zh,en);
         fiction.push({id:part.id,zh:part.id===id?name:zh+'·'+name,
@@ -167,8 +167,8 @@ function fictionIndex(book,titles){
       continue;
     }
     const aliases=parts.flatMap(w=>{
-      const numbered=titles.readingTitles.get(w.id)||[];
-      return [w.title,w.enTitle,...numbered.filter(s=>s.startsWith(zh+'·')||s.startsWith(en+' '))];
+      const part=titles.titleFor(w);
+      return [...part.aliases,part.zh,part.en];
     });
     fiction.push({id,zh,title:en,date:titles.groupDate(parts),aliases:[...new Set(aliases)]});
   }

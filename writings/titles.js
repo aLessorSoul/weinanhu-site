@@ -7,17 +7,19 @@ const groups=[
   {id:352,zh:'无题两则',en:'Two Untitled Pieces',cover:352,ids:[352,351],sections:true}
 ];
 
-// Reading titles in chronological order. Keep the manuscript titles for
-// search and for recognising headings inside transcribed text.
+// Keep manuscript and former display titles searchable.
 const readingTitles=new Map([
   [16,['囚禁','Captivity']],
   [113,['痒','Itch']],
   [212,['空旷的城市','The Wide-Open City']],
   [352,['存在','Existence']], [351,['二','II']]
 ]);
+const repeatedTitles=new Map();
 for(const [zh,en,ids] of [
+  ['时间与谜题','Time and Riddles',[7,9]],
   ['细节','Details',[32,46]],
   ['梦','Dream',[33,124]],
+  ['城市与名字','Cities and Names',[38,60]],
   ['象征','Symbol',[48,135]],
   ['城市与毁灭','Cities and Destruction',[310,78]],
   ['说故事的人','The Storyteller',[54,56]],
@@ -29,11 +31,27 @@ for(const [zh,en,ids] of [
   ['疼','Pain',[93,97,211]],
   ['背影','A Figure Viewed from Behind',[106,342,130,219]]
 ]){
-  ids.forEach((id,i)=>readingTitles.set(id,[zh+'·'+'一二三四五六'[i],en+' '+['I','II','III','IV','V','VI'][i]]));
+  ids.forEach((id,i)=>repeatedTitles.set(id,{zh,en,i}));
+}
+
+// Only same-month pairs need the day from the manuscript chronology.
+const manuscriptDays=new Map([[55,11],[57,20],[69,15],[70,27],[85,1],[86,10]]);
+function titleFor({id,date,title,enTitle}){
+  const aliases=[title,enTitle];
+  if(!repeatedTitles.has(id)){
+    const [zh,en]=readingTitles.get(id)??aliases;
+    return {zh,en,aliases};
+  }
+  const {zh,en,i}=repeatedTitles.get(id);
+  aliases.push(zh+'·'+'一二三四五六'[i],en+' '+['I','II','III','IV','V','VI'][i]);
+  if(date==='2014 年初')return {zh:zh+'(14年初)',en:en+' (early 2014)',aliases};
+  const month=date.replace('≈ ','≈').replace(/20(\d\d)\.0?/, '$1.');
+  const stamp=month+(manuscriptDays.has(id)?'.'+manuscriptDays.get(id):'');
+  return {zh:zh+'('+stamp+')',en:en+' ('+stamp+')',aliases};
 }
 
 function groupDate(parts){
   const first=parts[0].date,last=parts.at(-1).date;
   return first===last?first:first+'–'+last;
 }
-if(typeof module!=='undefined')module.exports={groups,readingTitles,groupDate};
+if(typeof module!=='undefined')module.exports={groups,titleFor,groupDate};
