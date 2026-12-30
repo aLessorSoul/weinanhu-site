@@ -4,6 +4,7 @@ import {mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs
 import {join} from 'node:path';
 import {buildPages} from './_build-pages.mjs';
 import titles from './writings/titles.js';
+import links from './writings/links.js';
 
 test('academic-only builds and private previews keep separate navigation and search',t=>{
   const dir=mkdtempSync('/tmp/weinan-test-');
@@ -78,14 +79,15 @@ test('the published reader keeps academic indexing and loads the approved editio
   assert.doesNotMatch(read('sitemap.xml'),/writings|photos/);
   const stories=new Map(JSON.parse(read('search.json')).map(row=>[row.id,row]));
   assert.deepEqual(titles.prelude.map(p=>p.id),[137,213,212]);
-  for(const p of titles.prelude){
+  for(const p of [...titles.prelude,...titles.relatedPassages]){
+    if(p.from)assert.ok(links.connections.some(pair=>pair.includes(p.from)&&pair.includes(p.id)));
     for(const lang of ['en','zh']){
       const {parts}=JSON.parse(read('writings/entries/'+p.id+'.'+lang+'.json'));
       const [paragraph,start,end]=p[lang];
       const excerpt=parts[p.id][paragraph].slice(start,end);
       assert.equal(excerpt.length,end-start);
       assert.match(excerpt,lang==='zh'?/。$/:/\.$/);
-      if(lang==='zh')for(const [at,mode] of p.breaks){
+      if(lang==='zh')for(const [at,mode] of p.breaks??[]){
         assert.ok(at>0&&at<excerpt.length);
         if(mode!=='narrow')assert.match(excerpt[at-1],/[。，]/);
       }
@@ -96,6 +98,15 @@ test('the published reader keeps academic indexing and loads the approved editio
   assert.equal(stories.get(221).title,'The Monster (17.2)');
   for(const lang of ['zh','en']){
     const entry=id=>JSON.parse(read('writings/entries/'+id+'.'+lang+'.json'));
+    const groups=new Map(titles.groups.flatMap(g=>g.ids.map(id=>[id,g.id])));
+    for(const edge of links.connections){
+      const [a,b]=edge.map(id=>groups.get(id)??id);
+      if(a===b)continue;
+      for(const [from,to] of [[a,b],[b,a]]){
+        assert.ok(entry(from).snippets[to]||titles.relatedPassages.some(p=>p.from===from&&p.id===to),
+          'Missing '+lang+' excerpt '+from+' → '+to);
+      }
+    }
     const monster=entry(221);
     assert.equal(monster.parts[221].length,3);
     assert.ok(monster.snippets[19]&&entry(19).snippets[221]);

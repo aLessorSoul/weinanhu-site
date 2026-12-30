@@ -62,4 +62,13 @@ const prelude=[
   {id:213,zh:[7,0,56],en:[7,0,224],breaks:[[15,'narrow'],[28,'both'],[37,'narrow']]},
   {id:212,zh:[1,47,88],en:[1,167,328],breaks:[[16,'narrow'],[23,'wide'],[28,'narrow']]}
 ];
-if(typeof module!=='undefined')module.exports={groups,titleFor,groupDate,prelude};
+// Read the relevant passage in each direction without changing the pinned edition.
+const relatedPassages=[
+  {from:115,id:149,zh:[4,40,70],en:[2,259,386]},
+  {from:115,id:150,zh:[6,0,15],en:[6,0,54]},
+  {from:115,id:213,zh:[3,0,13],en:[3,0,49]},
+  {from:149,id:115,zh:[4,24,49],en:[4,79,172]},
+  {from:150,id:115,zh:[4,0,24],en:[4,0,78]},
+  {from:213,id:115,zh:[0,0,25],en:[0,0,76]}
+];
+if(typeof module!=='undefined')module.exports={groups,titleFor,groupDate,prelude,relatedPassages};

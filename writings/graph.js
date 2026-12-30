@@ -1,41 +1,42 @@
 // The layout is shared by both languages. Only links.js defines relationships.
 const heart = 137;
-const largestTitles=new Set([137,123]); // 眠、一根细线
-const largeTitles=new Set([211,213,209,212,219]); // 疼、绳索、快、空旷的城市、背影
+const largestTitles=new Set([137,123,115]); // 眠、一根细线、两只芒果
+const featuredTitles=new Set([212,219]); // 空旷的城市、背影·四
+const largeTitles=new Set([211,213,209]); // 疼、绳索、快
 // Default positions by work ID, relative to the centre of a 1440 × 854 canvas.
 const composition={
-  2:[560,-183], 3:[399,-204], 4:[385,-248], 5:[241,214], 6:[262,170],
-  7:[290,-24], 8:[328,215], 9:[190,-24], 10:[-287,-223], 11:[355,64],
-  12:[436,215], 13:[168,216], 14:[108,84], 15:[486,157], 16:[-33,368],
-  17:[89,4], 18:[47,49], 19:[95,-33], 20:[28,-381], 21:[-338,-122],
-  22:[154,-381], 23:[217,-290], 24:[622,-48], 25:[148,-158], 26:[132,43],
-  27:[395,326], 28:[-12,68], 29:[322,334], 30:[560,-102], 31:[590,123],
-  32:[71,128], 33:[-318,-173], 34:[216,21], 35:[-239,-148], 36:[-45,199],
-  38:[235,-333], 39:[158,-200], 40:[416,-111], 41:[-193,-237], 43:[-381,45],
-  44:[-308,47], 45:[-331,0], 46:[65,172], 47:[618,8], 48:[504,81],
-  49:[527,25], 51:[329,-67], 52:[-171,-48], 53:[-1,112], 54:[-34,-201],
-  55:[257,-377], 57:[370,-336], 58:[-190,-193], 59:[72,-245], 60:[115,-337],
-  61:[503,-23], 62:[-285,-50], 63:[522,-239], 64:[463,-292], 65:[220,-113],
-  66:[249,66], 67:[270,-185], 68:[21,-157], 69:[-102,-13], 70:[-169,-3],
-  72:[-8,155], 73:[63,216], 74:[136,-114], 76:[-473,68], 77:[108,-292],
-  79:[208,127], 80:[-150,367], 81:[-323,248], 82:[-290,295], 83:[135,374],
-  84:[-207,315], 85:[237,315], 86:[237,365], 87:[5,293], 88:[538,203],
-  89:[-585,60], 90:[613,69], 91:[464,291], 92:[-80,-112], 93:[-485,203],
-  94:[153,173], 95:[-108,275], 96:[-213,-101], 97:[-529,117], 98:[-459,129],
-  99:[-247,52], 100:[-39,245], 101:[-283,97], 103:[270,-243], 105:[-256,201],
-  106:[-120,-365], 107:[-145,232], 108:[107,-71], 109:[-176,43], 110:[-226,250],
-  111:[311,-126], 112:[-263,366], 113:[-500,265], 114:[-96,320], 115:[-583,-86],
-  116:[-464,-288], 118:[42,-114], 121:[148,313], 122:[-235,0],
-  123:[-535,-9], 124:[-273,151], 125:[168,84], 126:[-404,149], 127:[20,-54],
-  128:[322,117], 130:[-290,-289], 131:[-432,-7], 133:[-341,-344], 135:[439,104],
-  136:[-85,43], 137:[0,0], 139:[-92,-157], 140:[66,-201], 141:[-338,342],
-  142:[544,252], 143:[341,-292], 145:[128,128], 146:[-120,137], 147:[-145,184],
-  148:[353,267], 149:[102,260], 150:[437,42], 203:[50,383],
-  204:[202,-68], 205:[284,20], 206:[54,337], 207:[-212,109], 208:[-408,-103],
-  209:[223,263], 210:[371,170], 211:[-402,212], 212:[415,-158], 213:[-411,-170],
-  214:[-340,154], 215:[396,-9], 216:[10,-327], 217:[-416,-228], 218:[167,-245],
-  219:[-63,-256], 220:[-111,90], 221:[-58,35], 302:[-237,-372], 342:[-136,-312], 347:[-576,-197],
-  352:[-372,93], 380:[-462,-58], destruction:[439,-67],
+  2:[491,-163], 3:[445,-275], 4:[465,-326], 5:[287,212], 6:[382,148],
+  7:[326,17], 8:[371,248], 9:[223,5], 10:[-432,-353], 11:[451,107],
+  12:[527,217], 13:[366,209], 14:[110,87], 15:[470,312], 16:[93,355],
+  17:[123,3], 18:[93,41], 19:[109,-43], 20:[-12,-347], 21:[-358,-156],
+  22:[206,-364], 23:[210,-321], 24:[626,-181], 25:[168,-107], 26:[172,43],
+  27:[480,360], 28:[58,101], 29:[336,324], 30:[499,-85], 31:[608,8],
+  32:[41,150], 33:[-240,-193], 34:[279,61], 35:[-186,-175], 36:[16,270],
+  38:[299,-329], 39:[267,-184], 40:[446,-37], 41:[-85,-248], 43:[-341,-96],
+  44:[-262,-61], 45:[-262,-127], 46:[90,189], 47:[593,-123], 48:[587,74],
+  49:[535,-5], 51:[280,-95], 52:[-186,-99], 53:[31,226], 54:[129,-259],
+  55:[321,-383], 57:[466,-365], 58:[-146,-318], 59:[195,-223], 60:[136,-355],
+  61:[552,-200], 62:[-82,-186], 63:[601,-289], 64:[515,-292], 65:[220,-71],
+  66:[375,110], 67:[306,-228], 68:[78,-196], 69:[-87,-55], 70:[-176,-38],
+  72:[-24,189], 73:[32,312], 74:[215,-144], 76:[-458,165], 77:[107,-300],
+  79:[298,118], 80:[-68,303], 81:[-273,259], 82:[-359,313], 83:[256,372],
+  84:[-215,309], 85:[229,333], 86:[338,355], 87:[-55,264], 88:[610,180],
+  89:[-563,2], 90:[589,-56], 91:[557,289], 92:[30,-149], 93:[-486,209],
+  94:[206,215], 95:[-141,289], 96:[-123,-137], 97:[-537,116], 98:[-393,85],
+  99:[-268,7], 100:[-66,226], 101:[-330,-26], 103:[305,-280], 105:[-212,205],
+  106:[-275,-333], 107:[-115,188], 108:[195,-36], 109:[-180,20], 110:[-184,249],
+  111:[371,-160], 112:[-87,383], 113:[-414,265], 114:[-53,327], 115:[205,149],
+  116:[-520,-232], 118:[22,-100], 121:[259,263], 122:[-114,-100],
+  123:[-444,33], 124:[-195,139], 125:[176,89], 126:[-376,198], 127:[12,-53],
+  128:[324,164], 130:[-361,-259], 131:[-394,-112], 133:[-451,-299], 135:[526,108],
+  136:[-101,5], 137:[0,0], 139:[27,-233], 140:[146,-160], 141:[-216,372],
+  142:[602,241], 143:[342,-323], 145:[230,86], 146:[-32,94], 147:[-91,134],
+  148:[471,259], 149:[113,225], 150:[377,34], 203:[185,344],
+  204:[282,-32], 205:[309,-70], 206:[163,372], 207:[-161,67], 208:[-371,-37],
+  209:[122,311], 210:[455,213], 211:[-505,279], 212:[419,-220], 213:[-175,89],
+  214:[-316,155], 215:[496,50], 216:[-2,-288], 217:[-346,-209], 218:[224,-264],
+  219:[-179,-249], 220:[-79,55], 221:[20,53], 302:[-618,-289], 342:[-188,-369], 347:[-624,-138],
+  352:[-331,92], 380:[-510,-70], destruction:[401,-84],
 };
 function graphName(){return t('我胡写的故事们','the Fugue')}
 const groupOf=new Map(groups.flatMap(g=>g.ids.map(id=>[id,g.id])));
@@ -202,24 +203,21 @@ function routeEdges(nodes,edges,width,height){
 // Keep geometry and playback per history entry. Only the key goes in the URL's
 // history state, so browser Back can restore a view after a different one.
 const graphViews=new Map();
-let previousGraph,graphSerial=0;
+let graphSerial=0;
 const nextGraphKey=()=>performance.timeOrigin+'-'+(++graphSerial);
-function mountGraph(returning){
-  const root=$('.fugue'), atlas=$('.atlas'), world=$('.world'), paths=$('.paths');
+function mountGraph({measure=false}={}){
+  const root=$('.fugue'), atlas=root.querySelector('.atlas'), world=root.querySelector('.world'), paths=root.querySelector('.paths');
   let graphKey=history.state?.graphKey;
-  if(!root.inert&&!graphKey){
+  if(!measure&&!graphKey){
+    if(history.state?.from==='prelude')root.classList.add('unveiling');
     graphKey=nextGraphKey();
     history.replaceState({...history.state,graphKey},'');
-  }
-  if(!root.inert&&previousGraph?.veiled&&location.hash==='#the-fugue'){
-    root.classList.add('unveiling');
-    returning=true;
   }
   const rail=$('#themes'),toggle=$('.themes-toggle');
   const choices=[...rail.querySelectorAll('[data-theme]')];
   const structures=rail.querySelector('[data-structures]'),movement=$('.movement');
   let score=null,step=null;
-  const saved=graphViews.get(graphKey)??(returning&&!root.inert?previousGraph:null);
+  const saved=measure?null:graphViews.get(graphKey);
   let pinned=saved?.pinned??-1,second=saved?.second??-1;
   let showing='',corners=[];
   const events=new AbortController();
@@ -231,6 +229,7 @@ function mountGraph(returning){
     el.href='#'+w.id;
     el.className='node';
     if(largestTitles.has(w.id))el.classList.add('largest');
+    else if(featuredTitles.has(w.id))el.classList.add('featured');
     else if(largeTitles.has(w.id))el.classList.add('large');
     else if(w.typed||w.parts?.some(part=>part.typed))el.classList.add('typed');
     el.innerHTML='<span>'+escapeText(w.title)+'</span><small>'+w.date+'</small>';
@@ -238,16 +237,17 @@ function mountGraph(returning){
     return {el,id:w.id,fixed,phase:i*2.39996%(2*Math.PI)};
   });
   const byId=new Map(nodes.map(n=>[n.id,n]));
-  // The text above the graph can light one title without triggering graph hover.
-  for(const a of document.querySelectorAll('.passages a')){
-    const node=byId.get(routeId(a.hash)).el;
-    const light=()=>node.classList.toggle('lit',a.matches(':hover,:focus-visible'));
-    for(const event of ['pointerenter','pointerleave','focus','blur'])on(a,event,light);
+  const source=pageId(routeId(history.state?.from||''));
+  if(!measure&&byId.has(source)){
+    root.classList.add('from-story');
+    byId.get(source).el.classList.add('from');
+    for(const id of neighbors.get(source))byId.get(id).el.classList.add('adjacent');
   }
   const edges=pageLinks.map(([a,b])=>{
     const line=document.createElementNS(paths.namespaceURI,'path');
     line.setAttribute('class','line');
     line.setAttribute('pathLength','1');
+    if(a===source||b===source)line.classList.add('from');
     paths.append(line);
     return {a:byId.get(a),b:byId.get(b),line};
   });
@@ -348,7 +348,6 @@ function mountGraph(returning){
     }
     for(const n of nodes)n.el.replaceChildren(n.el.children[0],n.el.children[1]);
     const box=atlas.getBoundingClientRect();
-    // Reserve the toolbar rows even while hidden behind the quotations.
     const header=$('.graph-head'),footer=$('.graph-foot');
     const topLeft=header.querySelector('[data-prelude]').getBoundingClientRect().right;
     const bottomLeft=footer.querySelector('.copyright').getBoundingClientRect().right;
@@ -466,11 +465,10 @@ function mountGraph(returning){
     }
   }
   function remember(){
-    previousGraph={veiled:root.inert,width:atlas.clientWidth,height:atlas.clientHeight,compact:atlas.classList.contains('compact'),
+    const snapshot={width:atlas.clientWidth,height:atlas.clientHeight,compact:atlas.classList.contains('compact'),
       W,H,x,y,fit,scale,paused,clock,shuffle,pinned,second,score,corners,points:nodes.map(({x,y})=>({x,y})),bends:edges.map(e=>e.bend)};
-    if(!graphKey)return;
     graphViews.delete(graphKey);
-    graphViews.set(graphKey,previousGraph);
+    graphViews.set(graphKey,snapshot);
     if(graphViews.size>32)graphViews.delete(graphViews.keys().next().value);
   }
   function changeMode(hash){
@@ -511,6 +509,15 @@ function mountGraph(returning){
     showTheme();
     if(shuffle){shuffle=0;layout()}
     else{scale=fit;x=y=0;camera()}
+  }
+  // A story measures the standard layout without installing graph controls,
+  // starting animation or modifying the reader's history entry.
+  if(measure){
+    layout();
+    return {
+      points:new Map(nodes.map(({id,x,y})=>[id,{x,y}])),
+      paths:edges.map(e=>e.line)
+    };
   }
   on($('.full-index'),'click',reset);
   on(toggle,'click',()=>setOpen(!rail.classList.contains('open')));
@@ -558,7 +565,7 @@ function mountGraph(returning){
     });
   }
   on(window,'keydown',e=>{
-    if(root.inert||e.key!=='Escape'||e.target.closest('.find')||$('dialog[open],#site.open'))return;
+    if(e.key!=='Escape'||e.target.closest('.find')||$('dialog[open],#site.open'))return;
     if(rail.classList.contains('open')){
       setOpen(false);
       toggle.focus();
@@ -647,9 +654,11 @@ function mountGraph(returning){
     if(tool==='shuffle'){shuffle=1+Math.random()*10000;layout()}
   });
   on(reduced,'change',()=>run(reduced.matches));
+
   layout(saved);
   if(location.hash==='#structures')startScore(saved?.score);
   run(paused);
+
   let size=atlas.clientWidth+'x'+atlas.clientHeight;
   const observer=new ResizeObserver(()=>{
     const next=atlas.clientWidth+'x'+atlas.clientHeight;
