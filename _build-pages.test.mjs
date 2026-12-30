@@ -98,6 +98,9 @@ test('the published reader keeps academic indexing and loads the approved editio
   assert.equal(stories.get(221).title,'The Monster (17.2)');
   for(const lang of ['zh','en']){
     const entry=id=>JSON.parse(read('writings/entries/'+id+'.'+lang+'.json'));
+    // The pinned export of photograph 014 is shared by both editions of 眠.
+    assert.equal(entry(137).photo.url,'5efc8d3a-6e00-45e4-bebc-7371f3310d17.webp');
+    assert.deepEqual(entry(137).photo.frame,[68,43]);
     const groups=new Map(titles.groups.flatMap(g=>g.ids.map(id=>[id,g.id])));
     for(const edge of links.connections){
       const [a,b]=edge.map(id=>groups.get(id)??id);

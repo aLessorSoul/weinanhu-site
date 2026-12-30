@@ -37,7 +37,7 @@ function copyEdition(source,destination){
     hash.update(name+'\0'+createHash('sha256').update(bytes).digest('hex')+'\n');
     return bytes;
   });
-  assert.equal(hash.digest('hex'),'94efbc3c426a7bda126020e521765278e9eb057617cb452cda0cbe370ccd6fb5','Unreviewed reading edition');
+  assert.equal(hash.digest('hex'),'4cf0ac2a569ace312c2edcce520ba436fa734b7778870a1de650b000c881e250','Unreviewed reading edition');
   for(const dir of ['entries','photos'])mkdirSync(join(destination,dir));
   files.forEach((name,i)=>writeFileSync(join(destination,name),data[i]));
   return JSON.parse(data[0].toString().match(/^const collection = (.*);$/m)[1]);
