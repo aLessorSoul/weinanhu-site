@@ -119,8 +119,105 @@ function articleText(w){
   return '<div class="prose'+(w.id===5?' canon':'')+'" lang="'+lang+'">'+paragraphs.join('')+'</div><footer>'+footer.join('')+'</footer>';
 }
 function illustration(photo){
-  return '<div class="plate'+(photo.frame[1]>=80?' low-subject':'')+'" aria-hidden="true">'+
-    '<img src="photos/'+photo.url+'" alt="" fetchpriority="high"></div>';
+  return '<div class="plate" aria-hidden="true"><div class="print">'+
+    '<canvas width="128" height="80"></canvas><img src="photos/'+photo.url+'" alt="" fetchpriority="high"></div></div>';
+}
+// Abstract textures can extend across wide windows without losing a focal point.
+const textures=new Set([7,15,41,48,52,55,66,105,114,208,210,212,217,218,220,302,'destruction']);
+// Anchor (%) is the point in the original to align just above the title.
+// Use screen height (svh) as the reference and limit cropping on phones (vw).
+const photoFrames=new Map();
+function frame(ids,anchor,height=100,cap=165,focus){
+  for(const id of ids)photoFrames.set(id,{anchor,height,cap,focus});
+}
+// Let branches and lines run out of frame. Keep the main fork above the title.
+frame([123,130],61,155,225);
+frame([12,22,33,60,77,86,98],52,145,202);
+frame([141],54,142,201);
+frame([147],62,138,196);
+frame([18,35,103,139,342],56,129,187);
+frame([106,112,347,380],53,128,188);
+frame([31,63],53,122,184);
+frame([38],46,133,197);
+frame([62],52,133,197);
+frame([95],55,135,170,19); // keep all three masts in the portrait crop
+frame([49,215],49,127,183);
+frame([150],52,123,185);
+// Close subjects need enough space around their silhouettes.
+frame([91,92,137],54,46,87);
+frame([29],57,41,85);
+frame([79,125],52,42,87);
+frame([9,84],32,66,103);
+frame([23],37,64,100);
+frame([5,43],56,81,122);
+frame([44],45,85,125);
+// Keep the spacing of figures, and both ends of their paths on phones.
+frame([20,221],48,86,144);
+frame([140,148],73,94,136);
+frame([36,124],78,90,144);
+frame([54,149],69,96,140);
+frame([58],71);
+frame([97],30,100,144);
+frame([46],61,100,143);
+frame([82,127],60,96,140);
+frame([93],53,92,138);
+// Distant points and skylines mostly need vertical placement alone.
+frame([69,72],63);
+frame([47,101],72);
+frame([145,216],88);
+frame([25,116,133],58);
+frame([115],24,100,145);
+frame([28,88],85,100,146);
+frame([85,99],33);
+frame([87,110,352],79);
+frame([209,213],37);
+frame([6,14,76,207],35,100,140);
+frame([83,204],33);
+frame([11,19,21,40,59,65,70,107,118,121,131,143],49);
+frame([16,34,74],45);
+frame([128,136],29);
+function framePhoto(id,photo){
+  const print=$('.plate .print');
+  const [x,y]=photo.frame;
+  const crop=photoFrames.get(id);
+  const {height=100,anchor=50+(y-50)*.5,cap=165}=crop??{};
+  print.classList.toggle('texture',textures.has(id));
+  print.classList.toggle('close-up',height<50);
+  print.style.setProperty('--photo-height','min('+height+'svh,'+cap+'vw)');
+  print.style.setProperty('--anchor',anchor+'%');
+  print.style.setProperty('--level',crop?'48svh':'42svh');
+  print.style.setProperty('--focus',(crop?.focus??(cap<=100?50:x))+'%');
+  // An image can have its final dimensions before its pixels are available.
+  const img=print.querySelector('img');
+  function observePhoto(){
+    if(print.isConnected)photoSize.observe(print);
+  }
+  if(img.complete)observePhoto();
+  else img.addEventListener('load',observePhoto,{once:true});
+}
+const photoSize=new ResizeObserver(([entry])=>fillMargins(entry.target));
+function fillMargins(print){
+  const img=print.querySelector('img'),canvas=print.querySelector('canvas');
+  if(!img.naturalWidth||!print.isConnected)return;
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return;
+  const box=canvas.getBoundingClientRect(),photo=img.getBoundingClientRect();
+  // Extend each edge of the photograph into the corresponding margin.
+  // Align the centre tile to the image, including any off-screen portion.
+  function slices(length,start,end,total){
+    const edge=length*.04;
+    return [[0,edge,0,start],[0,length,start,end-start],[length-edge,edge,end,total-end]];
+  }
+  const x=canvas.width/box.width,y=canvas.height/box.height;
+  const columns=slices(img.naturalWidth,(photo.left-box.left)*x,(photo.right-box.left)*x,canvas.width);
+  const rows=slices(img.naturalHeight,(photo.top-box.top)*y,(photo.bottom-box.top)*y,canvas.height);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.imageSmoothingQuality='high';
+  for(const [sx,sw,dx,dw] of columns){
+    for(const [sy,sh,dy,dh] of rows){
+      if(dw>0&&dh>0)ctx.drawImage(img,sx,sy,sw,sh,dx,dy,dw,dh);
+    }
+  }
 }
 let sample;
 function graphGeometry(){
@@ -436,6 +533,7 @@ async function render(progress=null){
       unmountGraph=null;
       current=null;
       titleSize.disconnect();
+      photoSize.disconnect();
       view.innerHTML='<div class="bar"><a href="#the-fugue">'+(lang==='en'?'Back to index':'返回目录')+'</a><button type="button">'+(lang==='en'?'Retry':'重试')+'</button></div>';
       view.querySelector('button').onclick=()=>render();
       return;
@@ -445,6 +543,7 @@ async function render(progress=null){
   }else view.removeAttribute('aria-busy');
   setEdition(chapter);
   titleSize.disconnect();
+  photoSize.disconnect();
   unmountGraph?.();
   unmountGraph=null;
   const w=lookup.get(id);
@@ -463,8 +562,7 @@ async function render(progress=null){
     view.firstElementChild.style.setProperty('--cover','url("photos/'+photo.url+'")');
     if(!opening)unmountGraph=mountGraph();
   }else{
-    const [x,y]=photo.frame;
-    $('.plate img').style.objectPosition=x+'% '+y+'%';
+    framePhoto(w.id,photo);
     fitNeighborhood();
     pairReading();
     fillRelatedPassages(id,lang,request.signal);
