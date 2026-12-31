@@ -513,14 +513,16 @@ function preludePage(passages){
   const entries=passages.map(({id,excerpt,keep})=>{
     const title=escapeText(lookup.get(id).title);
     const dots=excerpt.endsWith('······')?'':'<span aria-hidden="true">.....</span>';
-    let text=escapeText(excerpt);
+    const cite=`<cite>${dots}${t('《'+title+'》',title)}</cite>`;
+    let text=escapeText(excerpt)+cite;
     if(keep){
-      const [start,end]=keep;
+      const [start,end,tail]=keep;
       text=escapeText(excerpt.slice(0,start))+
         '<span class="phrase">'+escapeText(excerpt.slice(start,end))+'</span>'+
-        escapeText(excerpt.slice(end));
+        escapeText(excerpt.slice(end,tail))+
+        '<span class="passage-tail">'+escapeText(excerpt.slice(tail))+cite+'</span>';
     }
-    return `<a href="#${id}"><p>${text}<cite>${dots}${t('《'+title+'》',title)}</cite></p></a>`;
+    return `<a href="#${id}"><p>${text}</p></a>`;
   });
   return `<section class="prelude">
     <h1 class="sr-only" tabindex="-1">${graphName()} · ${preludeName()}</h1>

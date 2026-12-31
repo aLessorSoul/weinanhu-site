@@ -100,6 +100,7 @@ test('the published reader keeps academic indexing and loads the approved editio
   assert.ok(!neighbors.get(403).has('130'));
   assert.deepEqual(titles.prelude.map(p=>p.id),[137,212,221]);
   const phrases=new Map([[137,'对，我在跑着。'],[212,'更有迹可循。'],[221,'将剑插在面前的地上，']]);
+  const endings=new Map([[137,'我得赶着去······'],[212,'旷野里'],[221,'公主的骑士']]);
   for(const p of [...titles.prelude,...titles.relatedPassages]){
     if(p.from)assert.ok(neighbors.get(p.from).has(String(p.id)));
     for(const lang of ['en','zh']){
@@ -110,7 +111,11 @@ test('the published reader keeps academic indexing and loads the approved editio
       if(p.from)assert.match(excerpt,lang==='zh'?/。$/:/\.$/);
       else{
         assert.deepEqual([paragraph,start],[0,0]);
-        if(lang==='zh')assert.equal(excerpt.slice(...p.keepZh),phrases.get(p.id));
+        if(lang==='zh'){
+          const [start,end,tail]=p.keepZh;
+          assert.equal(excerpt.slice(start,end),phrases.get(p.id));
+          assert.equal(excerpt.slice(tail),endings.get(p.id));
+        }
         assert.doesNotMatch(excerpt,/[。. ]$/);
         if(p.id===137&&lang==='zh')assert.match(excerpt,/我得赶着去·{6}$/);
         else assert.equal(parts[p.id][paragraph][end],lang==='zh'?'。':'.');
