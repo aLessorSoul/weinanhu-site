@@ -91,7 +91,8 @@ test('the published reader keeps academic indexing and loads the approved editio
     neighbors.get(b).add(String(a));
   }
   assert.equal(neighbors.size,163);
-  assert.equal([...neighbors.values()].reduce((sum,set)=>sum+set.size,0)/2,207);
+  assert.equal([...neighbors.values()].reduce((sum,set)=>sum+set.size,0)/2,208);
+  assert.ok(neighbors.get(146).has('221'));
   assert.deepEqual(neighbors.get(405),new Set(['85','135','215']));
   assert.ok(links.themes.find(([name])=>name==='快')[2].includes(405));
   assert.ok(neighbors.get(136).has('137'));

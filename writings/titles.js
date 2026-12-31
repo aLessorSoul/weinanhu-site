@@ -72,5 +72,7 @@ const relatedPassages=[
   {from:115,id:150,zh:[6,0,15],en:[6,0,54]},
   {from:149,id:115,zh:[4,24,49],en:[4,79,172]},
   {from:150,id:115,zh:[4,0,24],en:[4,0,78]},
+  {from:146,id:221,zh:[1,16,27],en:[1,55,125]},
+  {from:221,id:146,zh:[11,0,15],en:[11,0,44]},
 ];
 if(typeof module!=='undefined')module.exports={groups,titleFor,groupDate,prelude,relatedPassages};
