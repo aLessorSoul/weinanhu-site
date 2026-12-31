@@ -505,22 +505,16 @@ function fillRelatedPassages(id,lang,signal){
   }
 }
 function loadPassages(lang,signal){
-  return Promise.all(prelude.map(async p=>{
-    const text=await passageText(p,lang,signal);
-    let passage='',offset=0;
-    for(const [at,mode] of lang==='zh'?p.breaks:[]){
-      passage+=escapeText(text.slice(offset,at))+'<br class="'+mode+'">';
-      offset=at;
-    }
-    return {id:p.id,excerpt:passage+escapeText(text.slice(offset))};
-  }));
+  return Promise.all(prelude.map(async p=>({
+    id:p.id,excerpt:await passageText(p,lang,signal)
+  })));
 }
 function preludePage(passages){
-  const entries=passages.map(({id,excerpt})=>`
-    <a href="#${id}">
-      <p>${excerpt}</p>
-      <cite><span aria-hidden="true">.....</span>${t('《','')}${escapeText(lookup.get(id).title)}${t('》','')}</cite>
-    </a>`);
+  const entries=passages.map(({id,excerpt})=>{
+    const title=escapeText(lookup.get(id).title);
+    const dots=excerpt.endsWith('······')?'':'<span aria-hidden="true">.....</span>';
+    return `<a href="#${id}"><p>${escapeText(excerpt)}<cite>${dots}${t('《'+title+'》',title)}</cite></p></a>`;
+  });
   return `<section class="prelude">
     <h1 class="sr-only" tabindex="-1">${graphName()} · ${preludeName()}</h1>
     <div class="passages">${entries.join('')}</div>

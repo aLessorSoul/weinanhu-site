@@ -106,13 +106,12 @@ test('the published reader keeps academic indexing and loads the approved editio
       const [paragraph,start,end]=p[lang];
       const excerpt=parts[p.id][paragraph].slice(start,end);
       assert.equal(excerpt.length,end-start);
-      if(!p.from)assert.deepEqual([paragraph,start],[0,0]);
-      if(p.id===137&&lang==='zh'&&!p.from)assert.match(excerpt,/我得赶着去·{6}$/);
-      else assert.match(excerpt,lang==='zh'?/。$/:/\.$/);
-      if(lang==='zh')for(const [at,mode] of p.breaks??[]){
-        assert.ok(['both','narrow','compact'].includes(mode));
-        assert.ok(at>0&&at<excerpt.length);
-        assert.match(excerpt[at-1],/[。，：]/);
+      if(p.from)assert.match(excerpt,lang==='zh'?/。$/:/\.$/);
+      else{
+        assert.deepEqual([paragraph,start],[0,0]);
+        assert.doesNotMatch(excerpt,/[。. ]$/);
+        if(p.id===137&&lang==='zh')assert.match(excerpt,/我得赶着去·{6}$/);
+        else assert.equal(parts[p.id][paragraph][end],lang==='zh'?'。':'.');
       }
     }
   }

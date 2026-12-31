@@ -61,12 +61,11 @@ function groupDate(parts){
   const first=parts[0].date,last=parts.at(-1).date;
   return first===last?first:first+'–'+last;
 }
-// Paragraph and character ranges in the pinned edition, plus Chinese line
-// breaks for different measures. Keep the prose in the reader files.
+// Paragraph and character ranges in the pinned edition. Let the text reflow.
 const prelude=[
-  {id:137,zh:[0,0,50],en:[0,0,125],breaks:[[22,'both'],[34,'narrow']]},
-  {id:212,zh:[0,0,51],en:[0,0,190],breaks:[[10,'compact'],[21,'both'],[33,'both']]},
-  {id:221,zh:[0,0,45],en:[0,0,161],breaks:[[10,'narrow'],[26,'both']]}
+  {id:137,zh:[0,0,50],en:[0,0,124]},
+  {id:212,zh:[0,0,50],en:[0,0,189]},
+  {id:221,zh:[0,0,44],en:[0,0,160]}
 ];
 // Read the relevant passage in each direction without changing the pinned edition.
 const relatedPassages=[
