@@ -11,6 +11,7 @@ const groups=[
 const readingTitles=new Map([
   [16,['囚禁','Captivity']],
   [113,['痒','Itch']],
+  [135,['小寓言','A Little Fable']],
   [212,['空旷的城市','The Wide-Open City']],
   [352,['存在','Existence']], [351,['也许我们不该说话','Perhaps We Shouldn’t Talk']],
   [17,['时间与记忆','Time and Memory']], [79,['一个问题','A Problem']],
@@ -24,7 +25,7 @@ for(const [zh,en,ids] of [
   ['细节','Details',[32,46]],
   ['梦','Dream',[33,124]],
   ['城市与名字','Cities and Names',[38,60]],
-  ['象征','Symbol',[48,135]],
+  ['象征','Symbol',[48]],
   ['城市与毁灭','Cities and Destruction',[310,78]],
   ['说故事的人','The Storyteller',[54,56]],
   ['流动的城市','A City on the Move',[55,57]],
@@ -43,6 +44,7 @@ repeatedTitles.set(403,{zh:'背影',en:'A Figure Viewed from Behind'});
 const manuscriptDays=new Map([[55,11],[57,20],[69,15],[70,27],[85,1],[86,10],[403,9],[219,25]]);
 function titleFor({id,date,title,enTitle}){
   const aliases=[title,enTitle];
+  if(id===135)aliases.push('象征(19.5)','Symbol (19.5)');
   if(!repeatedTitles.has(id)){
     const [zh,en]=readingTitles.get(id)??aliases;
     return {zh,en,aliases};

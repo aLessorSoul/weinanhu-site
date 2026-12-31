@@ -141,6 +141,13 @@ test('the published reader keeps academic indexing and loads the approved editio
     assert.ok(monster.snippets[19]&&entry(19).snippets[221]);
   }
   assert.equal(stories.get(352).zh,'存在');
+  assert.equal(stories.get(48).zh,'象征(14.3)');
+  assert.equal(stories.get(48).title,'Symbol (14.3)');
+  assert.equal(stories.get(135).zh,'小寓言');
+  assert.equal(stories.get(135).title,'A Little Fable');
+  for(const name of ['象征','Symbols','象征(19.5)','Symbol (19.5)']){
+    assert.ok(stories.get(135).aliases.includes(name));
+  }
   assert.equal(stories.get(209).zh,'快(25.9)');
   assert.equal(stories.get(209).title,'The Hurry (25.9)');
   assert.ok(stories.get(209).aliases.includes('快·六'));
