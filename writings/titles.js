@@ -11,21 +11,21 @@ const groups=[
 const readingTitles=new Map([
   [16,['囚禁','Captivity']],
   [113,['痒','Itch']],
-  [135,['小寓言','A Little Fable']],
+  [221,['小寓言','A Little Fable']],
   [212,['空旷的城市','The Wide-Open City']],
   [352,['存在','Existence']], [351,['也许我们不该说话','Perhaps We Shouldn’t Talk']],
   [17,['时间与记忆','Time and Memory']], [79,['一个问题','A Problem']],
   [83,['Mistake','Mistake']], [87,['Run','Run']],
   [116,['在真实的国度','In the Land of the Real']], [117,['假哭','Fake Tears']]
 ]);
-const repeatedTitles=new Map([19,221,404].map(id=>[id,{zh:'怪兽',en:'The Monster'}]));
+const repeatedTitles=new Map([19,404].map(id=>[id,{zh:'怪兽',en:'The Monster'}]));
 // These groups also had numbered titles in the previous edition.
 for(const [zh,en,ids] of [
   ['时间与谜题','Time and Riddles',[7,9]],
   ['细节','Details',[32,46]],
   ['梦','Dream',[33,124]],
   ['城市与名字','Cities and Names',[38,60]],
-  ['象征','Symbol',[48]],
+  ['象征','Symbol',[48,135]],
   ['城市与毁灭','Cities and Destruction',[310,78]],
   ['说故事的人','The Storyteller',[54,56]],
   ['流动的城市','A City on the Move',[55,57]],
@@ -44,7 +44,7 @@ repeatedTitles.set(403,{zh:'背影',en:'A Figure Viewed from Behind'});
 const manuscriptDays=new Map([[55,11],[57,20],[69,15],[70,27],[85,1],[86,10],[403,9],[219,25]]);
 function titleFor({id,date,title,enTitle}){
   const aliases=[title,enTitle];
-  if(id===135)aliases.push('象征(19.5)','Symbol (19.5)');
+  if(id===221)aliases.push('怪兽(17.2)','The Monster (17.2)');
   if(!repeatedTitles.has(id)){
     const [zh,en]=readingTitles.get(id)??aliases;
     return {zh,en,aliases};

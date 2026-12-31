@@ -113,8 +113,11 @@ test('the published reader keeps academic indexing and loads the approved editio
     }
   }
   assert.equal(stories.get(19).zh,'怪兽(12.9)');
-  assert.equal(stories.get(221).zh,'怪兽(17.2)');
-  assert.equal(stories.get(221).title,'The Monster (17.2)');
+  assert.equal(stories.get(221).zh,'小寓言');
+  assert.equal(stories.get(221).title,'A Little Fable');
+  for(const name of ['怪兽','The Monster','怪兽(17.2)','The Monster (17.2)']){
+    assert.ok(stories.get(221).aliases.includes(name));
+  }
   assert.equal(stories.get(402).zh,'波');
   assert.equal(stories.get(403).zh,'背影(20.5.9)');
   assert.equal(stories.get(219).zh,'背影(20.5.25)');
@@ -143,11 +146,8 @@ test('the published reader keeps academic indexing and loads the approved editio
   assert.equal(stories.get(352).zh,'存在');
   assert.equal(stories.get(48).zh,'象征(14.3)');
   assert.equal(stories.get(48).title,'Symbol (14.3)');
-  assert.equal(stories.get(135).zh,'小寓言');
-  assert.equal(stories.get(135).title,'A Little Fable');
-  for(const name of ['象征','Symbols','象征(19.5)','Symbol (19.5)']){
-    assert.ok(stories.get(135).aliases.includes(name));
-  }
+  assert.equal(stories.get(135).zh,'象征(19.5)');
+  assert.equal(stories.get(135).title,'Symbol (19.5)');
   assert.equal(stories.get(209).zh,'快(25.9)');
   assert.equal(stories.get(209).title,'The Hurry (25.9)');
   assert.ok(stories.get(209).aliases.includes('快·六'));

@@ -1,6 +1,6 @@
 // The layout is shared by both languages. Only links.js defines relationships.
 const heart = 137;
-const largestTitles=new Set([137,123,115,221]); // 眠、一根细线、两只芒果、怪兽（2017 年）
+const largestTitles=new Set([137,123,115,221]); // 眠、一根细线、两只芒果、小寓言
 const featuredTitles=new Set([212,219]); // 空旷的城市、背影（5 月 25 日）
 const largeTitles=new Set([211,213,209]); // 疼、绳索、快
 // Default positions by work ID, relative to the centre of a 1440 × 854 canvas.

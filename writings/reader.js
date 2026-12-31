@@ -116,7 +116,7 @@ function articleText(w){
     const heading=w.headings?.get(i);
     return (heading?'<h2>'+escapeText(heading)+'</h2>':'')+'<p>'+inline(s)+'</p>';
   });
-  if(w.id===135)notes.push(t('偷来的名字不错','Not bad for a stolen title.'));
+  if(w.id===221)notes.push(t('偷来的名字不错','Not bad for a stolen title.'));
   if(english && w.credit==='codex')notes.push(w.id===54?'Second part translated by OpenAI Codex':'Translated by OpenAI Codex');
   if(english && w.credit==='continued')notes.push('Continuation translated by OpenAI Codex');
   const footer=notes.map(s=>'<p>'+inline(s)+'</p>');
