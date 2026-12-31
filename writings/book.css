@@ -60,6 +60,7 @@ body:has(#view > .fugue) .reading-nav .graph-link{display:none}
 }
 .passages:lang(en){width:min(88vw,54em);font:clamp(17px,min(1.3vw,2.4svh),21px)/1.55 var(--latin);letter-spacing:0}
 .passages p{text-indent:2em}
+.passages .phrase{white-space:nowrap}
 .passages a{justify-self:start;width:30em;max-width:100%;text-shadow:0 1px 6px var(--shadow)}
 .passages a:nth-child(2){justify-self:center;width:32.5em}
 .passages a:last-child{justify-self:end;width:31.5em}
@@ -75,13 +76,13 @@ body:has(#view > .fugue) .reading-nav .graph-link{display:none}
 .passages a:is(:hover,:focus-visible) cite{color:var(--ink)}
 @media(max-width:760px){
   .passages{width:88vw;gap:clamp(26px,6svh,62px)}
-  .passages:lang(zh){width:92vw;font-size:clamp(10.5px,3.05vw,16px);letter-spacing:0}
+  .passages:lang(zh){width:94vw;font-size:clamp(10.5px,3vw,16px);letter-spacing:0}
   .passages cite:lang(zh){letter-spacing:0}
   .passages cite:lang(zh) span{letter-spacing:.04em;margin-inline:.1em}
   .passages:lang(en){font-size:clamp(15px,4vw,17px);line-height:1.48}
 }
 @media(max-width:349px){
-  .passages:lang(zh){width:94vw;letter-spacing:-.02em;font-feature-settings:"halt"}
+  .passages:lang(zh) a:nth-child(2){letter-spacing:-.035em;font-feature-settings:"halt"}
 }
 @media(max-height:740px){
   .passages{padding-block:6px 24px}

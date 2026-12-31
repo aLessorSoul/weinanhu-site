@@ -61,11 +61,11 @@ function groupDate(parts){
   const first=parts[0].date,last=parts.at(-1).date;
   return first===last?first:first+'–'+last;
 }
-// Paragraph and character ranges in the pinned edition. Let the text reflow.
+// keepZh protects a phrase within the excerpt without forcing a line break.
 const prelude=[
-  {id:137,zh:[0,0,50],en:[0,0,124]},
-  {id:212,zh:[0,0,50],en:[0,0,189]},
-  {id:221,zh:[0,0,44],en:[0,0,160]}
+  {id:137,zh:[0,0,50],en:[0,0,124],keepZh:[27,34]},
+  {id:212,zh:[0,0,50],en:[0,0,189],keepZh:[27,33]},
+  {id:221,zh:[0,0,44],en:[0,0,160],keepZh:[26,36]}
 ];
 // Read the relevant passage in each direction without changing the pinned edition.
 const relatedPassages=[

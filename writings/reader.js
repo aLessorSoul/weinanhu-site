@@ -506,14 +506,21 @@ function fillRelatedPassages(id,lang,signal){
 }
 function loadPassages(lang,signal){
   return Promise.all(prelude.map(async p=>({
-    id:p.id,excerpt:await passageText(p,lang,signal)
+    id:p.id,excerpt:await passageText(p,lang,signal),keep:lang==='zh'&&p.keepZh
   })));
 }
 function preludePage(passages){
-  const entries=passages.map(({id,excerpt})=>{
+  const entries=passages.map(({id,excerpt,keep})=>{
     const title=escapeText(lookup.get(id).title);
     const dots=excerpt.endsWith('······')?'':'<span aria-hidden="true">.....</span>';
-    return `<a href="#${id}"><p>${escapeText(excerpt)}<cite>${dots}${t('《'+title+'》',title)}</cite></p></a>`;
+    let text=escapeText(excerpt);
+    if(keep){
+      const [start,end]=keep;
+      text=escapeText(excerpt.slice(0,start))+
+        '<span class="phrase">'+escapeText(excerpt.slice(start,end))+'</span>'+
+        escapeText(excerpt.slice(end));
+    }
+    return `<a href="#${id}"><p>${text}<cite>${dots}${t('《'+title+'》',title)}</cite></p></a>`;
   });
   return `<section class="prelude">
     <h1 class="sr-only" tabindex="-1">${graphName()} · ${preludeName()}</h1>
