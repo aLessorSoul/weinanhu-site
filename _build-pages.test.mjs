@@ -131,6 +131,12 @@ test('the published reader keeps academic indexing and loads the approved editio
       for(const p of titles.relatedPassages)if(p.from===from)targets.add(String(p.id));
       assert.deepEqual(targets,expected,'Related excerpts for '+lang+' '+from);
     }
+    const portrait=entry(146).parts[146];
+    assert.equal(portrait.length,21);
+    assert.equal(portrait.at(-1),'12.31 reversion');
+    assert.match(portrait[12],lang==='zh'?/做最后的致意。$/:/his last bow\.$/);
+    assert.match(portrait[13],lang==='zh'?/我却没有/:/But I didn’t/);
+    assert.match(portrait[14],lang==='zh'?/惊吓了一栋楼/:/Gave a whole building/);
     const monster=entry(221);
     assert.equal(monster.parts[221].length,3);
     assert.ok(monster.snippets[19]&&entry(19).snippets[221]);
