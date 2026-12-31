@@ -233,7 +233,8 @@ function mountGraph({measure=false}={}){
     if(largestTitles.has(w.id))el.classList.add('largest');
     else if(featuredTitles.has(w.id))el.classList.add('featured');
     else if(largeTitles.has(w.id))el.classList.add('large');
-    else if(w.typed||w.parts?.some(part=>part.typed))el.classList.add('typed');
+    // Both 象征 entries use the plain size, even though the 2019 text was typed.
+    else if(w.id!==135 && (w.typed||w.parts?.some(part=>part.typed)))el.classList.add('typed');
     el.innerHTML='<span>'+escapeText(w.title)+'</span><small>'+w.date+'</small>';
     world.append(el);
     return {el,id:w.id,fixed,phase:i*2.39996%(2*Math.PI)};
