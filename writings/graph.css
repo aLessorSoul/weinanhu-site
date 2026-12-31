@@ -99,7 +99,7 @@
   #themes [data-theme="5"],#themes button:last-child{margin:0}
 }
 @media(max-height:500px) and (min-width:420px){
-  #themes.open{display:grid;grid-auto-flow:column;grid-template-rows:repeat(6,minmax(min-content,1fr));
+  #themes.open{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,minmax(min-content,1fr));
     grid-template-columns:repeat(2,1fr);column-gap:24px;width:min(100%,575px);height:340px;
     padding-block:4px;line-height:1.2}
 }
