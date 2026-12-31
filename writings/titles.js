@@ -64,9 +64,9 @@ function groupDate(parts){
 // Paragraph and character ranges in the pinned edition, plus Chinese line
 // breaks for different measures. Keep the prose in the reader files.
 const prelude=[
-  {id:137,zh:[15,0,38],en:[13,183,301],breaks:[[18,'both']]},
-  {id:213,zh:[7,0,56],en:[7,0,224],breaks:[[15,'narrow'],[28,'both'],[37,'narrow']]},
-  {id:212,zh:[1,47,88],en:[1,167,328],breaks:[[16,'narrow'],[23,'wide'],[28,'narrow']]}
+  {id:137,zh:[0,0,50],en:[0,0,125],breaks:[[22,'both'],[34,'narrow']]},
+  {id:212,zh:[0,0,51],en:[0,0,190],breaks:[[10,'compact'],[21,'both'],[33,'both']]},
+  {id:221,zh:[0,0,45],en:[0,0,161],breaks:[[10,'narrow'],[26,'both']]}
 ];
 // Read the relevant passage in each direction without changing the pinned edition.
 const relatedPassages=[

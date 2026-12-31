@@ -518,8 +518,8 @@ function loadPassages(lang,signal){
 function preludePage(passages){
   const entries=passages.map(({id,excerpt})=>`
     <a href="#${id}">
-      <h2>${escapeText(lookup.get(id).title)}${icon('M2 12h19m-6-5 6 5-6 5')}</h2>
       <p>${excerpt}</p>
+      <cite><span aria-hidden="true">.....</span>${t('《','')}${escapeText(lookup.get(id).title)}${t('》','')}</cite>
     </a>`);
   return `<section class="prelude">
     <h1 class="sr-only" tabindex="-1">${graphName()} · ${preludeName()}</h1>

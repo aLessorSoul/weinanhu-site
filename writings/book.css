@@ -56,38 +56,39 @@ body:has(#view > .fugue) .reading-nav .graph-link{display:none}
 .passages{
   grid-row:2;display:grid;gap:clamp(26px,5.6svh,86px);
   width:min(82vw,46em);margin:auto;padding:16px 0 34px;
-  font:clamp(17px,1.38vw,23px)/1.9 var(--serif);letter-spacing:.04em;
+  font:clamp(15px,1.14vw,18px)/1.95 var(--serif);letter-spacing:.04em;
 }
-.passages:lang(en){font:clamp(19px,min(1.54vw,2.7svh),26px)/1.5 var(--latin);letter-spacing:0}
-.passages a{justify-self:start;max-width:100%;text-shadow:0 1px 6px var(--shadow)}
+.passages:lang(en){font:clamp(17px,min(1.3vw,2.4svh),21px)/1.55 var(--latin);letter-spacing:0}
+.passages a{justify-self:start;width:min(100%,27.5em);text-shadow:0 1px 6px var(--shadow)}
 .passages a:nth-child(2){justify-self:center}
 .passages a:last-child{justify-self:end}
 .passages a:lang(en){width:min(100%,30em);text-wrap:balance}
-.passages h2{
-  display:flex;align-items:center;gap:.55em;margin-bottom:.32em;
-  color:var(--red);font-size:1.55em;line-height:1.35;font-weight:500;letter-spacing:.12em;
+.passages cite{
+  display:block;margin-top:.52em;text-align:right;color:var(--red);
+  font-size:.9em;line-height:1.5;font-style:normal;letter-spacing:.08em;
 }
-.passages h2:lang(en){letter-spacing:.012em}
-.passages svg{width:.8em;height:.8em;stroke-width:1;transition:transform .28s}
-.passages a:is(:hover,:focus-visible) svg{transform:translateX(.32em)}
-.passages br.narrow{display:none}
+.passages cite:lang(en){font-style:italic;letter-spacing:.02em}
+.passages cite span{font:1em var(--latin);letter-spacing:.18em;opacity:.8;margin-right:.25em}
+.passages a:is(:hover,:focus-visible) cite{color:var(--ink)}
+.passages br:not(.both){display:none}
 @media(max-width:760px){
   .passages{width:88vw;gap:clamp(22px,4svh,42px)}
-  .passages a,.passages a:lang(en){width:100%}
-  .passages h2{font-size:1.4em}
-  .passages:lang(zh){font-size:clamp(16px,4.28vw,19px);letter-spacing:.025em;line-height:1.8;text-wrap:balance}
-  .passages:lang(en){font-size:clamp(17px,4.55vw,21px);line-height:1.45}
+  .passages:lang(zh){font-size:clamp(14px,3.8vw,16px);letter-spacing:.025em;line-height:1.85;text-wrap:balance}
+  .passages:lang(en){font-size:clamp(15px,4vw,17px);line-height:1.48}
 }
-@media(min-width:370px) and (max-width:660px){
+@media(max-width:560px){
+  .passages a:lang(zh){width:min(100%,22em)}
   .passages br.narrow{display:initial}
-  .passages br.wide{display:none}
 }
-@media(max-width:369px){
-  .passages br{display:none}
+@media(max-width:349px){
+  .passages br.compact{display:initial}
 }
 @media(max-height:740px){
   .passages{gap:3svh;padding-block:6px 24px}
-  .passages:lang(en){font-size:17px;line-height:1.38}
+  .passages:lang(en){font-size:15px;line-height:1.42}
+}
+@media(max-height:600px){
+  .passages{gap:14px;padding-block:4px 14px}
 }
 
 .stage{position:relative;padding-top:var(--reading-bar);--col:min(86vw,650px)}

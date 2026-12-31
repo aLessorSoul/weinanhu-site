@@ -98,7 +98,7 @@ test('the published reader keeps academic indexing and loads the approved editio
   assert.ok(links.themes.find(([name])=>name==='快')[2].includes(405));
   assert.ok(neighbors.get(136).has('137'));
   assert.ok(!neighbors.get(403).has('130'));
-  assert.deepEqual(titles.prelude.map(p=>p.id),[137,213,212]);
+  assert.deepEqual(titles.prelude.map(p=>p.id),[137,212,221]);
   for(const p of [...titles.prelude,...titles.relatedPassages]){
     if(p.from)assert.ok(neighbors.get(p.from).has(String(p.id)));
     for(const lang of ['en','zh']){
@@ -106,10 +106,13 @@ test('the published reader keeps academic indexing and loads the approved editio
       const [paragraph,start,end]=p[lang];
       const excerpt=parts[p.id][paragraph].slice(start,end);
       assert.equal(excerpt.length,end-start);
-      assert.match(excerpt,lang==='zh'?/。$/:/\.$/);
+      if(!p.from)assert.deepEqual([paragraph,start],[0,0]);
+      if(p.id===137&&lang==='zh'&&!p.from)assert.match(excerpt,/我得赶着去·{6}$/);
+      else assert.match(excerpt,lang==='zh'?/。$/:/\.$/);
       if(lang==='zh')for(const [at,mode] of p.breaks??[]){
+        assert.ok(['both','narrow','compact'].includes(mode));
         assert.ok(at>0&&at<excerpt.length);
-        if(mode!=='narrow')assert.match(excerpt[at-1],/[。，]/);
+        assert.match(excerpt[at-1],/[。，：]/);
       }
     }
   }
