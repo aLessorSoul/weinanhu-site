@@ -55,11 +55,12 @@ test('academic-only builds and private previews keep separate navigation and sea
   assert.ok(index.every(item=>item.href&&!item.href.includes('/writings/')));
   assert.ok(index.some(item=>item.href==='/research/#ownership'&&item.text.includes('Steam')));
   const entries=JSON.parse(read(preview,'search.json'));
-  assert.ok(entries.some(item=>item.href==='/writings/?lang=en'&&item.title==='the Fugue'));
+  assert.ok(entries.some(item=>item.href==='/writings/?lang=en#the-fugue'&&item.title==='the Fugue'));
+  assert.equal((reader.match(/class="bar reading-nav"/g)||[]).length,1);
   assert.equal(entries.find(item=>item.id===1).zh,'新名');
   assert.ok(entries.find(item=>item.id===1).aliases.includes('旧名1'));
   for(const lang of ['en','zh']){
-    const href='/writings/?lang='+lang;
+    const href='/writings/?lang='+lang+(lang==='en'?'#the-fugue':'');
     assert.ok(entries.some(item=>item.href===href));
     for(const html of [reader,read(preview,'index.html')])assert.ok(html.includes('href="'+href+'"'));
   }

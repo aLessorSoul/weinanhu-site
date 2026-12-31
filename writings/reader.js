@@ -78,20 +78,32 @@ function pick(exclude){
 const icon = d=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
 const back = icon('M21 12H3m7-7-7 7 7 7');
 const mapIcon = icon('M6 8a2 2 0 1 1-4 0 2 2 0 1 1 4 0M22 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0M15 19a2 2 0 1 1-4 0 2 2 0 1 1 4 0M6 8l12-3M5 10l7 7M14 17l5-10');
-function mapLabel(){return t('作品全图','Full map')}
+const mapLabel='the Fugue';
 const random = icon('M2 6H5C11 6 13 18 18 18H22M18 14l4 4-4 4M2 18H5Q8 18 10 14M14 9Q16 6 18 6H22M18 2l4 4-4 4');
 function contentsLabel(){
   return icon('M4 6h.5M9 6h11M4 12h.5M9 12h11M4 18h.5M9 18h11')+' '+t('目录','Index');
 }
-function preludeName(){return t('序曲','Prelude')}
+function preludeName(){return t('刚刚的三段引文','Those Three Excerpts')}
 function preludeLink(prefix=''){
   return `<a data-prelude href="?lang=${t('zh','en')}">${prefix}${preludeName()}</a>`;
 }
-function readingLinks(id,showPrelude=true){
-  const label=id?t('换一篇','Read another'):t('读一篇','Read');
-  return `${languageLink()}
-    <a class="read-one" data-start href="#${pick(id)}" aria-label="${label}" title="${label}">${random}<span>${id&&english?'Another':label}</span></a>
-    ${showPrelude?preludeLink():''}`;
+// Keep this row mounted across passages, stories, and graph changes.
+const readingNav=$('.reading-nav');
+function syncNavigation(id){
+  const lang=t('zh','en');
+  if(readingNav.dataset.edition!==lang){
+    readingNav.dataset.edition=lang;
+    readingNav.setAttribute('aria-label',t('阅读导航','Reading navigation'));
+    const label=t('随机一篇','Random'),prev=t('返回','Back');
+    readingNav.innerHTML=`
+      <a class="graph-link" href="#the-fugue" lang="en">${mapIcon}${mapLabel}</a>
+      ${preludeLink()}
+      ${languageLink()}
+      <a class="read-one" data-start aria-label="${label}" title="${label}">${random}<span>${label}</span></a>
+      <button data-back aria-label="${prev}" title="${prev}">${back}<span>${prev}</span></button>`;
+  }
+  readingNav.querySelector('[data-start]').href='#'+pick(id);
+  readingNav.querySelector('[data-back]').disabled=!history.state?.from;
 }
 function leaf(id,snippet){
   const w = lookup.get(id);
@@ -241,7 +253,7 @@ function graphGeometry(){
 }
 
 function localMap(w,snippets={}){
-  const cue='<a class="more" href="#the-fugue" aria-label="'+mapLabel()+'"><i lang="en">the Fugue</i> '+icon('M4 12h16m-6-6 6 6-6 6')+'</a>';
+  const cue='<a class="more" href="#the-fugue" lang="en"><i>'+mapLabel+'</i> '+icon('M4 12h16m-6-6 6 6-6 6')+'</a>';
   const ids=neighbors.get(w.id);
   let region='<div class="cluster"></div>';
   if(ids.length){
@@ -249,7 +261,7 @@ function localMap(w,snippets={}){
     region='<nav class="near" aria-label="'+t('关联篇目','Related stories')+'">'+
       region+'<div class="quotes"><div class="side">'+cards+'</div><div class="side"></div></div></nav>';
   }
-  return '<section class="ending" aria-label="'+mapLabel()+'">'+region+cue+'<div>'+rightsButton()+'</div></section>';
+  return '<section class="ending" aria-label="'+mapLabel+'">'+region+cue+'<div>'+rightsButton()+'</div></section>';
 }
 
 // Match quotes by work ID, including stories which share a title. Keep all
@@ -425,9 +437,6 @@ function fitNeighborhood(){
 function reading(w,from,{photo,snippets}){
   const backLabel=back+' '+t('返回','Back');
   const link=from?'<button data-back>'+backLabel+'</button>':preludeLink(back);
-  const bar=`<nav class="bar" aria-label="${t('阅读导航','Reading navigation')}">
-    ${link}${readingLinks(w.id,!!from)}
-  </nav>`;
   const related=neighbors.get(w.id),label=t('关联篇目','Related');
   const drawer=related.length===0?'':'<div class="dock">'+link+'<button data-open aria-haspopup="dialog">'+label+' · '+related.length+' '+icon('M5 15l7-7 7 7')+'</button></div>'+
     '<dialog class="related" aria-label="'+label+'"><div class="drawer-head">'+escapeText(w.title)+'<button aria-label="'+t('关闭','Close')+'">'+icon('M5 5L19 19M5 19L19 5')+'</button></div>'+
@@ -438,7 +447,7 @@ function reading(w,from,{photo,snippets}){
       <p class="work-date">${escapeText(part.date)}</p>
       <h2 tabindex="-1">${escapeText(part.title)}</h2>${articleText(part)}
     </section>`).join(''):articleText(w);
-  return illustration(photo)+bar+'<div class="stage"><article>'+
+  return illustration(photo)+'<div class="stage"><article>'+
     '<div class="opening"><p class="work-date">'+escapeText(w.date)+'</p><h1 tabindex="-1">'+escapeText(w.heading??w.title)+'</h1></div>'+content+'</article>'+
     '</div>'+localMap(w,snippets)+drawer;
 }
@@ -449,11 +458,12 @@ const titleSize=new ResizeObserver(([entry])=>{
 });
 const inlineRelated=matchMedia('(max-width:980px), (max-height:590px)');
 function drift(){
+  readingNav.classList.toggle('scrolled',scrollY>0);
   if(!current)return;
   const dock=$('.dock');
   if(dock && inlineRelated.matches){
     const top=$('.ending').getBoundingClientRect().top;
-    const pastBar=$('.bar').getBoundingClientRect().bottom<=$('.masthead').getBoundingClientRect().bottom;
+    const pastBar=scrollY>=readingNav.offsetHeight;
     dock.classList.toggle('visible',pastBar && top>=innerHeight*.85);
   }
   const p=Math.min(1,Math.max(0,scrollY/(innerHeight*.42)));
@@ -513,10 +523,6 @@ function preludePage(passages){
     </a>`);
   return `<section class="prelude">
     <h1 class="sr-only" tabindex="-1">${graphName()} · ${preludeName()}</h1>
-    <nav class="bar" aria-label="${t('阅读导航','Reading navigation')}">
-      ${languageLink()}
-      <a href="#the-fugue">${mapIcon}${mapLabel()}</a>
-    </nav>
     <div class="passages">${entries.join('')}</div>
   </section>`;
 }
@@ -527,6 +533,8 @@ async function render(progress=null){
   const requested=routeId(location.hash);
   const id=pageId(requested);
   const lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'zh';
+  if(!works || english!==(lang==='en'))setEdition();
+  syncNavigation(id);
   let chapter,opening;
   if(requested!=='the-fugue'&&requested!=='structures'){
     view.setAttribute('aria-busy','true');
@@ -541,14 +549,14 @@ async function render(progress=null){
       current=null;
       titleSize.disconnect();
       photoSize.disconnect();
-      view.innerHTML='<div class="bar"><a href="#the-fugue">'+(lang==='en'?'Back to index':'返回目录')+'</a><button type="button">'+(lang==='en'?'Retry':'重试')+'</button></div>';
+      view.innerHTML='<div class="stage"><button type="button">'+t('重试','Retry')+'</button></div>';
       view.querySelector('button').onclick=()=>render();
       return;
     }finally{
       if(!request.signal.aborted)view.removeAttribute('aria-busy');
     }
   }else view.removeAttribute('aria-busy');
-  setEdition(chapter);
+  if(chapter)setEdition(chapter);
   titleSize.disconnect();
   photoSize.disconnect();
   unmountGraph?.();
@@ -574,7 +582,6 @@ async function render(progress=null){
     pairReading();
     fillRelatedPassages(id,lang,request.signal);
     titleSize.observe($('.opening h1'));
-    document.querySelectorAll('[data-back]').forEach(btn=>btn.onclick=()=>history.back());
     const drawer=$('.related');
     if(drawer){
       $('[data-open]').onclick=()=>drawer.showModal();
@@ -596,6 +603,8 @@ async function render(progress=null){
 }
 history.scrollRestoration='manual';
 document.addEventListener('click',e=>{
+  if(e.defaultPrevented)return;
+  if(e.target.closest('[data-back]'))return history.back();
   if(e.target.closest('[data-rights]'))return showRights();
   if(e.target.closest('[data-language]')){
     const progress=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight);
@@ -605,8 +614,9 @@ document.addEventListener('click',e=>{
     render(progress);
     return;
   }
-  const a=e.target.closest('a[href^="#"],a[data-prelude]');
+  const a=e.target.closest('a[href^="#"],a[data-prelude],a[data-entry="en"]');
   if(!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)return;
+  if(a.hasAttribute('data-entry') && a.search!==location.search)return;
   e.preventDefault();
   if(a.matches('.node.here')){
     window.scrollTo(0,0);
@@ -615,7 +625,11 @@ document.addEventListener('click',e=>{
   }
   if(a.closest('dialog')) direction=1;
   if(a.matches('.leaf,.cluster .adjacent'))direction=a.getBoundingClientRect().left<innerWidth/2?-1:1;
-  if(a.hash===location.hash)return;
+  if(a.hash===location.hash){
+    if(a.hasAttribute('data-prelude'))window.scrollTo(0,0);
+    if(a.hash==='#the-fugue')$('.fugue [data-tool=reset]')?.click();
+    return;
+  }
   history.replaceState({...history.state,y:scrollY},'');
   history.pushState({from:location.hash||'prelude'},'',a.href);
   render();

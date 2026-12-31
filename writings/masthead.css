@@ -2,6 +2,9 @@
   --masthead:46px;
   --page-inset:clamp(26px,5vw,110px);
   color-scheme:dark;
+}
+/* Keep the masthead independent of each story's photograph. */
+:root,.masthead{
   --paper:#211b17;--shadow:#120e0b;
   --ink:#f8f3ea;--muted:#cdbfae;--red:#f0c699;--rule:#d8c6b038;
 }

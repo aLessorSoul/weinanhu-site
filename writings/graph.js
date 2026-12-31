@@ -56,11 +56,9 @@ for(const pair of editionLinks(new Set(collection.map(w=>w.id)))){
 
 function graphPage(){
   return `<section class="fugue">
-    <nav class="bar graph-head" aria-label="${t('阅读导航','Reading navigation')}">
+    <nav class="bar graph-head" aria-label="${t('关系图工具','Graph controls')}">
       <h1 tabindex="-1">${graphName()}</h1>
-      <button class="full-index" title="${t('返回全图','Show all works')}">${contentsLabel()}</button>
       <button class="themes-toggle" aria-controls="themes" aria-expanded="false">${contentsLabel()}</button>
-      ${readingLinks()}
       <span class="movement"></span>
       <div class="controls">
         <button data-tool="out" title="${t("缩小","Zoom out")}" aria-label="${t("缩小","Zoom out")}">${icon('M5 12H19')}</button>
@@ -352,7 +350,7 @@ function mountGraph({measure=false}={}){
     for(const n of nodes)n.el.replaceChildren(n.el.children[0],n.el.children[1]);
     const box=atlas.getBoundingClientRect();
     const header=$('.graph-head'),footer=$('.graph-foot');
-    const topLeft=header.querySelector('[data-prelude]').getBoundingClientRect().right;
+    const topLeft=readingNav.querySelector('[data-back]').getBoundingClientRect().right;
     const bottomLeft=footer.querySelector('.copyright').getBoundingClientRect().right;
     // On small screens the bar spans the full width. Treat its lower edge as
     // the boundary so the collision solver cannot push titles above the bar.
@@ -479,6 +477,7 @@ function mountGraph({measure=false}={}){
     remember();
     graphKey=nextGraphKey();
     history.pushState({from:location.hash,graphKey},'',hash);
+    readingNav.querySelector('[data-back]').disabled=false;
   }
   function startScore(saved){
     changeMode('#structures');
@@ -522,7 +521,6 @@ function mountGraph({measure=false}={}){
       paths:edges.map(e=>e.line)
     };
   }
-  on($('.full-index'),'click',reset);
   on(toggle,'click',()=>setOpen(!rail.classList.contains('open')));
   on(structures,'click',()=>{
     if(score&&!score.manual)stopScore();

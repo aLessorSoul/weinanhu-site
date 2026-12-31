@@ -46,7 +46,7 @@
     const normalize=s=>s.normalize('NFKD').replace(/\p{M}/gu,'').replace(/[’‘]/g,"'").toLowerCase();
     function validTarget(item){
       if(item.id!=null)return /^[a-z0-9-]+$/i.test(String(item.id));
-      return typeof item.href==='string' && /^\/(?:cv\/|research\/(?:#[\w-]+)?|writings\/\?lang=(?:zh|en))?$/.test(item.href);
+      return typeof item.href==='string' && /^\/(?:cv\/|research\/(?:#[\w-]+)?|writings\/\?lang=(?:zh|en)(?:#the-fugue)?)?$/.test(item.href);
     }
     let index;
     function loadIndex(){
@@ -91,7 +91,8 @@
       for(const {entry} of matches){
         const a=document.createElement('a'),title=document.createElement('span'),meta=document.createElement('small');
         const story=entry.id!=null;
-        a.href=story?(inBook?'#'+entry.id:'/writings/?lang='+(zhTitle?'zh':'en')+'#'+entry.id):entry.href;
+        if(story)a.href=inBook?'#'+entry.id:'/writings/?lang='+(zhTitle?'zh':'en')+'#'+entry.id;
+        else a.href=inBook&&entry.href.endsWith('#the-fugue')?'#the-fugue':entry.href;
         title.textContent=story&&zhTitle?entry.zh:entry.title;
         title.lang=/\p{Script=Han}/u.test(title.textContent)?'zh-CN':'en';
         meta.textContent=story?entry.date:entry.section;
