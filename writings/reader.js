@@ -94,7 +94,7 @@ function syncNavigation(id){
   if(readingNav.dataset.edition!==lang){
     readingNav.dataset.edition=lang;
     readingNav.setAttribute('aria-label',t('阅读导航','Reading navigation'));
-    const label=t('随机一篇','Random'),prev=t('返回','Back');
+    const label=t('读一篇','read another'),prev=t('返回','Back');
     readingNav.innerHTML=`
       <button data-back aria-label="${prev}" title="${prev}">${back}<span>${prev}</span></button>
       <a class="graph-link" href="#the-fugue" lang="en">${mapIcon}${mapLabel}</a>

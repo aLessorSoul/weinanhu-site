@@ -40,7 +40,7 @@ body:has(#view > .fugue) .reading-nav .graph-link{display:none}
 .reading-nav.measuring [data-back]{min-width:4em}
 .reading-nav.measuring [data-prelude]{min-width:10em}
 .reading-nav.measuring .language{min-width:1.5em}
-.reading-nav.measuring .read-one{min-width:6em}
+.reading-nav.measuring .read-one{min-width:8em}
 .reading-nav button:disabled{opacity:.42;cursor:default;color:inherit}
 /* Soften text passing behind the controls without covering the photograph. */
 .reading-nav.scrolled::before,.dock::before{
