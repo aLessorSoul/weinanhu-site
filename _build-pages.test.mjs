@@ -78,9 +78,27 @@ test('the published reader keeps academic indexing and loads the approved editio
   assert.match(read('writings/index.html'),/noindex,nofollow,nosnippet,noimageindex/);
   assert.doesNotMatch(read('sitemap.xml'),/writings|photos/);
   const stories=new Map(JSON.parse(read('search.json')).map(row=>[row.id,row]));
+  const catalog=read('writings/catalog.js');
+  assert.doesNotMatch(catalog,/"(?:lines|enLines)":/);
+  const collection=JSON.parse(catalog.match(/^const collection = (.*);$/m)[1]);
+  const edges=links.editionLinks(new Set(collection.map(w=>w.id)));
+  const groups=new Map(titles.groups.flatMap(g=>g.ids.map(id=>[id,g.id])));
+  const neighbors=new Map(collection.map(({id})=>[groups.get(id)??id,new Set()]));
+  for(const edge of edges){
+    const [a,b]=edge.map(id=>groups.get(id)??id);
+    if(a===b)continue;
+    neighbors.get(a).add(String(b));
+    neighbors.get(b).add(String(a));
+  }
+  assert.equal(neighbors.size,163);
+  assert.equal([...neighbors.values()].reduce((sum,set)=>sum+set.size,0)/2,207);
+  assert.deepEqual(neighbors.get(405),new Set(['85','135','215']));
+  assert.ok(links.themes.find(([name])=>name==='快')[2].includes(405));
+  assert.ok(neighbors.get(136).has('137'));
+  assert.ok(!neighbors.get(403).has('130'));
   assert.deepEqual(titles.prelude.map(p=>p.id),[137,213,212]);
   for(const p of [...titles.prelude,...titles.relatedPassages]){
-    if(p.from)assert.ok(links.connections.some(pair=>pair.includes(p.from)&&pair.includes(p.id)));
+    if(p.from)assert.ok(neighbors.get(p.from).has(String(p.id)));
     for(const lang of ['en','zh']){
       const {parts}=JSON.parse(read('writings/entries/'+p.id+'.'+lang+'.json'));
       const [paragraph,start,end]=p[lang];
@@ -96,19 +114,21 @@ test('the published reader keeps academic indexing and loads the approved editio
   assert.equal(stories.get(19).zh,'怪兽(12.9)');
   assert.equal(stories.get(221).zh,'怪兽(17.2)');
   assert.equal(stories.get(221).title,'The Monster (17.2)');
+  assert.equal(stories.get(402).zh,'波');
+  assert.equal(stories.get(403).zh,'背影(20.5.9)');
+  assert.equal(stories.get(219).zh,'背影(20.5.25)');
+  assert.equal(stories.get(404).zh,'怪兽(21.11)');
+  assert.equal(stories.get(149).zh,'快(20.2.8)');
   for(const lang of ['zh','en']){
     const entry=id=>JSON.parse(read('writings/entries/'+id+'.'+lang+'.json'));
     // The pinned export of photograph 014 is shared by both editions of 眠.
     assert.equal(entry(137).photo.url,'5efc8d3a-6e00-45e4-bebc-7371f3310d17.webp');
     assert.deepEqual(entry(137).photo.frame,[68,43]);
-    const groups=new Map(titles.groups.flatMap(g=>g.ids.map(id=>[id,g.id])));
-    for(const edge of links.connections){
-      const [a,b]=edge.map(id=>groups.get(id)??id);
-      if(a===b)continue;
-      for(const [from,to] of [[a,b],[b,a]]){
-        assert.ok(entry(from).snippets[to]||titles.relatedPassages.some(p=>p.from===from&&p.id===to),
-          'Missing '+lang+' excerpt '+from+' → '+to);
-      }
+    for(const [from,expected] of neighbors){
+      const {snippets}=entry(from);
+      const targets=new Set(Object.keys(snippets).filter(id=>snippets[id]));
+      for(const p of titles.relatedPassages)if(p.from===from)targets.add(String(p.id));
+      assert.deepEqual(targets,expected,'Related excerpts for '+lang+' '+from);
     }
     const monster=entry(221);
     assert.equal(monster.parts[221].length,3);
@@ -123,8 +143,6 @@ test('the published reader keeps academic indexing and loads the approved editio
   assert.equal(stories.get(342).zh,'背影(≈18.7)');
   assert.equal(stories.get(7).zh,'时间与谜题(12.5)');
   assert.ok(stories.get(54).aliases.includes('说故事的人(14.5)'));
-  const catalog=read('writings/catalog.js');
-  assert.doesNotMatch(catalog,/"(?:lines|enLines)":/);
   const entries=readdirSync(join(dir,'writings/entries'));
   const photos=new Set([JSON.parse(catalog.match(/^const graphPhoto = (.*);$/m)[1]).url]);
   const ids=new Set();
@@ -133,11 +151,13 @@ test('the published reader keeps academic indexing and loads the approved editio
     assert.doesNotMatch(text,/待核/);
     const {parts,photo}=JSON.parse(text);
     for(const id of Object.keys(parts))ids.add(id);
-    photos.add(photo.url);
+    if(/^407\./.test(name))assert.equal(photo.url,null);
+    else photos.add(photo.url);
   }
-  assert.equal(ids.size,163);
+  assert.equal(ids.size,169);
+  assert.deepEqual(ids,new Set(collection.map(w=>String(w.id))));
   assert.ok(!ids.has('201')&&!ids.has('71'));
-  assert.equal(entries.length,314);
+  assert.equal(entries.length,326);
   assert.deepEqual(new Set(readdirSync(join(dir,'writings/photos'))),photos);
 });
 

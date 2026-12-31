@@ -12,9 +12,12 @@ const readingTitles=new Map([
   [16,['囚禁','Captivity']],
   [113,['痒','Itch']],
   [212,['空旷的城市','The Wide-Open City']],
-  [352,['存在','Existence']], [351,['二','II']]
+  [352,['存在','Existence']], [351,['也许我们不该说话','Perhaps We Shouldn’t Talk']],
+  [17,['时间与记忆','Time and Memory']], [79,['一个问题','A Problem']],
+  [83,['Mistake','Mistake']], [87,['Run','Run']],
+  [116,['在真实的国度','In the Land of the Real']], [117,['假哭','Fake Tears']]
 ]);
-const repeatedTitles=new Map([19,221].map(id=>[id,{zh:'怪兽',en:'The Monster'}]));
+const repeatedTitles=new Map([19,221,404].map(id=>[id,{zh:'怪兽',en:'The Monster'}]));
 // These groups also had numbered titles in the previous edition.
 for(const [zh,en,ids] of [
   ['时间与谜题','Time and Riddles',[7,9]],
@@ -32,22 +35,23 @@ for(const [zh,en,ids] of [
   ['疼','Pain',[93,97,211]],
   ['背影','A Figure Viewed from Behind',[106,342,130,219]]
 ]){
-  ids.forEach((id,i)=>repeatedTitles.set(id,{zh,en,i}));
+  ids.forEach(id=>repeatedTitles.set(id,{zh,en}));
 }
 
+repeatedTitles.set(403,{zh:'背影',en:'A Figure Viewed from Behind'});
 // Only same-month pairs need the day from the manuscript chronology.
-const manuscriptDays=new Map([[55,11],[57,20],[69,15],[70,27],[85,1],[86,10]]);
+const manuscriptDays=new Map([[55,11],[57,20],[69,15],[70,27],[85,1],[86,10],[403,9],[219,25]]);
 function titleFor({id,date,title,enTitle}){
   const aliases=[title,enTitle];
   if(!repeatedTitles.has(id)){
     const [zh,en]=readingTitles.get(id)??aliases;
     return {zh,en,aliases};
   }
-  const {zh,en,i}=repeatedTitles.get(id);
-  if(i!==undefined)aliases.push(zh+'·'+'一二三四五六'[i],en+' '+['I','II','III','IV','V','VI'][i]);
+  const {zh,en}=repeatedTitles.get(id);
+  if(id===209)aliases.push('快·六','The Hurry VI');
   if(date==='2014 年初')return {zh:zh+'(14年初)',en:en+' (early 2014)',aliases};
   const month=date.replace('≈ ','≈').replace(/20(\d\d)\.0?/, '$1.');
-  const stamp=month+(manuscriptDays.has(id)?'.'+manuscriptDays.get(id):'');
+  const stamp=month.replace(/\.0(?=\d$)/,'.')+(manuscriptDays.has(id)?'.'+manuscriptDays.get(id):'');
   return {zh:zh+'('+stamp+')',en:en+' ('+stamp+')',aliases};
 }
 
@@ -66,9 +70,7 @@ const prelude=[
 const relatedPassages=[
   {from:115,id:149,zh:[4,40,70],en:[2,259,386]},
   {from:115,id:150,zh:[6,0,15],en:[6,0,54]},
-  {from:115,id:213,zh:[3,0,13],en:[3,0,49]},
   {from:149,id:115,zh:[4,24,49],en:[4,79,172]},
   {from:150,id:115,zh:[4,0,24],en:[4,0,78]},
-  {from:213,id:115,zh:[0,0,25],en:[0,0,76]}
 ];
 if(typeof module!=='undefined')module.exports={groups,titleFor,groupDate,prelude,relatedPassages};

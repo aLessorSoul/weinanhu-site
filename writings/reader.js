@@ -28,10 +28,15 @@ function setEdition(chapter){
   document.documentElement.lang=t('zh-CN','en');
   const entries=collection.map(w=>{
     const {zh,en,aliases}=titleFor(w);
-    const enDate=w.date.replace('未定年','Undated').replace('2014 年初','Early 2014').replace('2018.11 以后','After 2018.11');
-    return {...w,aliases,title:t(zh,en),alternate:t(en,zh),
+    // Headings and quotation cards have a separate date line, even on mobile.
+    const seriesTitle=repeatedTitles.get(w.id);
+    const heading=seriesTitle?t(seriesTitle.zh,seriesTitle.en):t(zh,en);
+    const day=manuscriptDays.get(w.id);
+    const dated=day && /^20\d\d\.\d\d$/.test(w.date)?w.date+'.'+String(day).padStart(2,'0'):w.date;
+    const enDate=dated.replace('未定年','Undated').replace('2014 年初','Early 2014').replace('2018.11 以后','After 2018.11');
+    return {...w,aliases,heading,title:t(zh,en),alternate:t(en,zh),
       lines:chapter?.parts[w.id]??[],
-      date:t(w.date,enDate),alternateDate:t(enDate,w.date)
+      date:t(dated,enDate),alternateDate:t(enDate,dated)
     };
   });
   const byId=new Map(entries.map(w=>[w.id,w]));
@@ -90,7 +95,7 @@ function readingLinks(id,showPrelude=true){
 }
 function leaf(id,snippet){
   const w = lookup.get(id);
-  return '<a class="leaf" href="#'+id+'"><small>'+w.date+'</small><strong>'+escapeText(w.title)+'</strong><span>'+escapeText(snippet||"")+'</span></a>';
+  return '<a class="leaf" href="#'+id+'"><small>'+w.date+'</small><strong>'+escapeText(w.heading??w.title)+'</strong><span>'+escapeText(snippet||"")+'</span></a>';
 }
 function splitText(w){
   const series=/^(?:肖像画|旧作整理|《纸|For all those moments|Portrait [IV]+$|<Portrays>|\*Paper, Ropes)/;
@@ -119,6 +124,7 @@ function articleText(w){
   return '<div class="prose'+(w.id===5?' canon':'')+'" lang="'+lang+'">'+paragraphs.join('')+'</div><footer>'+footer.join('')+'</footer>';
 }
 function illustration(photo){
+  if(photo.url===null)return '<div class="plate" aria-hidden="true"></div>';
   return '<div class="plate" aria-hidden="true"><div class="print">'+
     '<canvas width="128" height="80"></canvas><img src="photos/'+photo.url+'" alt="" fetchpriority="high"></div></div>';
 }
@@ -179,9 +185,9 @@ frame([128,136],29);
 function framePhoto(id,photo){
   const print=$('.plate .print');
   const [x,y]=photo.frame;
-  const crop=photoFrames.get(id);
+  const crop=photo.crop??photoFrames.get(id);
   const {height=100,anchor=50+(y-50)*.5,cap=165}=crop??{};
-  print.classList.toggle('texture',textures.has(id));
+  print.classList.toggle('texture',photo.crop?.texture??textures.has(id));
   print.classList.toggle('close-up',height<50);
   print.style.setProperty('--photo-height','min('+height+'svh,'+cap+'vw)');
   print.style.setProperty('--anchor',anchor+'%');
@@ -424,7 +430,7 @@ function reading(w,from,{photo,snippets}){
   const related=neighbors.get(w.id),label=t('关联篇目','Related');
   const drawer=related.length===0?'':'<div class="dock">'+link+'<button data-open aria-haspopup="dialog">'+label+' · '+related.length+' '+icon('M5 15l7-7 7 7')+'</button></div>'+
     '<dialog class="related" aria-label="'+label+'"><div class="drawer-head">'+escapeText(w.title)+'<button aria-label="'+t('关闭','Close')+'">'+icon('M5 5L19 19M5 19L19 5')+'</button></div>'+
-    related.map(id=>'<a href="#'+id+'">'+escapeText(lookup.get(id).title)+'<small>'+lookup.get(id).date+'</small></a>').join('')+'</dialog>';
+    related.map(id=>'<a href="#'+id+'">'+escapeText(lookup.get(id).heading??lookup.get(id).title)+'<small>'+lookup.get(id).date+'</small></a>').join('')+'</dialog>';
 
   const content=w.parts?w.parts.map(part=>
     `<section class="part" data-part="${part.id}">
@@ -432,7 +438,7 @@ function reading(w,from,{photo,snippets}){
       <h2 tabindex="-1">${escapeText(part.title)}</h2>${articleText(part)}
     </section>`).join(''):articleText(w);
   return illustration(photo)+bar+'<div class="stage"><article>'+
-    '<div class="opening"><p class="work-date">'+escapeText(w.date)+'</p><h1 tabindex="-1">'+escapeText(w.title)+'</h1></div>'+content+'</article>'+
+    '<div class="opening"><p class="work-date">'+escapeText(w.date)+'</p><h1 tabindex="-1">'+escapeText(w.heading??w.title)+'</h1></div>'+content+'</article>'+
     '</div>'+localMap(w,snippets)+drawer;
 }
 let current, unmountGraph, direction=0;
@@ -465,7 +471,7 @@ async function loadChapter(id,lang,signal){
   const response=await fetch(path,{signal,cache:'no-store'});
   if(!response.ok)throw Error('Unavailable');
   const chapter=await response.json();
-  if(!/^[a-f0-9-]+\.webp$/.test(chapter.photo.url))throw Error('Invalid photo');
+  if(chapter.photo.url!==null&&!/^[a-f0-9-]+\.webp$/.test(chapter.photo.url))throw Error('Invalid photo');
   if(passageIds.has(id))passageChapters.set(path,chapter);
   return chapter;
 }
@@ -562,7 +568,7 @@ async function render(progress=null){
     view.firstElementChild.style.setProperty('--cover','url("photos/'+photo.url+'")');
     if(!opening)unmountGraph=mountGraph();
   }else{
-    framePhoto(w.id,photo);
+    if(photo.url)framePhoto(w.id,photo);
     fitNeighborhood();
     pairReading();
     fillRelatedPassages(id,lang,request.signal);

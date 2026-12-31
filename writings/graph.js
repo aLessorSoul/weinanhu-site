@@ -1,7 +1,7 @@
 // The layout is shared by both languages. Only links.js defines relationships.
 const heart = 137;
 const largestTitles=new Set([137,123,115]); // 眠、一根细线、两只芒果
-const featuredTitles=new Set([212,219]); // 空旷的城市、背影·四
+const featuredTitles=new Set([212,219]); // 空旷的城市、背影（5 月 25 日）
 const largeTitles=new Set([211,213,209]); // 疼、绳索、快
 // Default positions by work ID, relative to the centre of a 1440 × 854 canvas.
 const composition={
@@ -36,6 +36,8 @@ const composition={
   209:[122,311], 210:[455,213], 211:[-505,279], 212:[419,-220], 213:[-175,89],
   214:[-316,155], 215:[496,50], 216:[-2,-288], 217:[-346,-209], 218:[224,-264],
   219:[-179,-249], 220:[-79,55], 221:[20,53], 302:[-618,-289], 342:[-188,-369], 347:[-624,-138],
+  402:[175,53], 403:[-311,-303], 404:[-43,-26], 405:[457,130],
+  406:[67,88], 407:[398,282],
   352:[-331,92], 380:[-510,-70], destruction:[401,-84],
 };
 function graphName(){return t('我胡写的故事们','the Fugue')}
@@ -44,7 +46,7 @@ const pageId=id=>groupOf.get(id)??id;
 const pathsByTheme=themes.map(([,,ids])=>new Set(ids.map(pageId)));
 const neighbors=new Map(collection.map(w=>[pageId(w.id),[]]));
 const pageLinks=[];
-for(const pair of connections){
+for(const pair of editionLinks(new Set(collection.map(w=>w.id)))){
   const [a,b]=pair.map(pageId);
   if(a===b||neighbors.get(a).includes(b))continue;
   pageLinks.push([a,b]);
