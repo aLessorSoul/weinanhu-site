@@ -96,11 +96,11 @@ function syncNavigation(id){
     readingNav.setAttribute('aria-label',t('阅读导航','Reading navigation'));
     const label=t('随机一篇','Random'),prev=t('返回','Back');
     readingNav.innerHTML=`
+      <button data-back aria-label="${prev}" title="${prev}">${back}<span>${prev}</span></button>
       <a class="graph-link" href="#the-fugue" lang="en">${mapIcon}${mapLabel}</a>
       ${preludeLink()}
       ${languageLink()}
-      <a class="read-one" data-start aria-label="${label}" title="${label}">${random}<span>${label}</span></a>
-      <button data-back aria-label="${prev}" title="${prev}">${back}<span>${prev}</span></button>`;
+      <a class="read-one" data-start aria-label="${label}" title="${label}">${random}<span>${label}</span></a>`;
   }
   readingNav.querySelector('[data-start]').href='#'+pick(id);
   readingNav.querySelector('[data-back]').disabled=!history.state?.from;
@@ -536,7 +536,7 @@ async function render(progress=null){
   if(!works || english!==(lang==='en'))setEdition();
   syncNavigation(id);
   let chapter,opening;
-  if(requested!=='the-fugue'&&requested!=='structures'){
+  if(requested!=='the-fugue'){
     view.setAttribute('aria-busy','true');
     try{
       if(knownPages.has(id))chapter=await loadChapter(id,lang,request.signal);

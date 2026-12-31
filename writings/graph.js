@@ -59,7 +59,6 @@ function graphPage(){
     <nav class="bar graph-head" aria-label="${t('关系图工具','Graph controls')}">
       <h1 tabindex="-1">${graphName()}</h1>
       <button class="themes-toggle" aria-controls="themes" aria-expanded="false">${contentsLabel()}</button>
-      <span class="movement"></span>
       <div class="controls">
         <button data-tool="out" title="${t("缩小","Zoom out")}" aria-label="${t("缩小","Zoom out")}">${icon('M5 12H19')}</button>
         <button data-tool="reset" title="${t("恢复默认全图","Restore default view")}" aria-label="${t("恢复默认全图","Restore default view")}">${icon('M12 1V6M12 18V23M1 12H6M18 12H23M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0')}</button>
@@ -67,8 +66,6 @@ function graphPage(){
       </div>
     </nav>
     <nav id="themes" aria-label="${t('选读','Reading paths')}">
-      <button data-theme="-1" lang="en">the Fugue</button>
-      <button data-structures lang="en" aria-pressed="false">Structures</button>
       ${themes.map(([zh,en],i)=>`<button data-theme="${i}">${escapeText(t(zh,en))}</button>`).join('')}
     </nav>
     <div class="atlas" aria-label="${t("作品关系图","Works")}">
@@ -200,7 +197,7 @@ function routeEdges(nodes,edges,width,height){
   }
 }
 
-// Keep geometry and playback per history entry. Only the key goes in the URL's
+// Keep geometry and motion per history entry. Only the key goes in the URL's
 // history state, so browser Back can restore a view after a different one.
 const graphViews=new Map();
 let graphSerial=0;
@@ -215,8 +212,6 @@ function mountGraph({measure=false}={}){
   }
   const rail=$('#themes'),toggle=$('.themes-toggle');
   const choices=[...rail.querySelectorAll('[data-theme]')];
-  const structures=rail.querySelector('[data-structures]'),movement=$('.movement');
-  let score=null,step=null;
   const saved=measure?null:graphViews.get(graphKey);
   let pinned=saved?.pinned??-1,second=saved?.second??-1;
   let showing='',corners=[];
@@ -261,12 +256,10 @@ function mountGraph({measure=false}={}){
       n.width=n.el.offsetWidth;
       n.height=n.el.offsetHeight;
       n.half=n.el.firstElementChild.offsetHeight/2;
-      n.dot=n.half+4-(n.el.lastElementChild.offsetHeight?6:0);
     }
     for(const n of nodes){
       n.el.style.transform='translate('+n.x+'px,'+n.y+'px) translate(-50%,-50%)';
       n.el.style.setProperty('--half',n.half+'px');
-      n.el.style.setProperty('--dot',n.dot+'px');
     }
     paint();
     camera();
@@ -275,19 +268,13 @@ function mountGraph({measure=false}={}){
   function paint(){
     for(const e of edges){
       const {a,b}=e;
-      const ay=a.y+(score?a.dot:0),by=b.y+(score?b.dot:0);
       const bend=e.bend+.022*Math.sin(clock/7100+a.phase+b.phase);
-      const path='M'+a.x+' '+ay+' Q'+((a.x+b.x)/2-(by-ay)*bend)+' '+((ay+by)/2+(b.x-a.x)*bend)+' '+b.x+' '+by;
+      const path='M'+a.x+' '+a.y+' Q'+((a.x+b.x)/2-(b.y-a.y)*bend)+' '+((a.y+b.y)/2+(b.x-a.x)*bend)+' '+b.x+' '+b.y;
       e.line.setAttribute('d',path);
     }
   }
   function animate(now){
     if(!paused && !document.hidden && !pointers.size && now-last>33){
-      if(score&&!score.manual){
-        score.elapsed+=Math.min(200,now-last);
-        const next=scoreStep();
-        if(next!==step)drawScore(next);
-      }
       clock+=Math.min(60,now-last);last=now;
       paint();
     }
@@ -295,7 +282,6 @@ function mountGraph({measure=false}={}){
   }
   function run(stop){
     paused=stop;
-    root.classList.toggle('paused',paused);
     last=performance.now();
     const button=$('[data-tool=pause]');
     button.innerHTML=icon(paused?'M7 4L20 12 7 20Z':'M8 5V19M16 5V19');
@@ -350,11 +336,16 @@ function mountGraph({measure=false}={}){
     for(const n of nodes)n.el.replaceChildren(n.el.children[0],n.el.children[1]);
     const box=atlas.getBoundingClientRect();
     const header=$('.graph-head'),footer=$('.graph-foot');
-    const topLeft=readingNav.querySelector('[data-back]').getBoundingClientRect().right;
     const bottomLeft=footer.querySelector('.copyright').getBoundingClientRect().right;
     // On small screens the bar spans the full width. Treat its lower edge as
     // the boundary so the collision solver cannot push titles above the bar.
     const topInset=toggle.offsetWidth?Math.min(header.offsetHeight,height*.38):0;
+    let topLeft=0;
+    if(!topInset){
+      readingNav.classList.add('measuring');
+      topLeft=readingNav.lastElementChild.getBoundingClientRect().right;
+      readingNav.classList.remove('measuring');
+    }
     const reserved=[];
     for(const [bar,end,left] of [[header,-1,topLeft],[footer,1,bottomLeft]]){
       if(end===-1&&topInset)continue;
@@ -394,11 +385,10 @@ function mountGraph({measure=false}={}){
     }
   }
   function showTheme(index=pinned,compare=index===pinned?second:-1){
-    if(score)return;
     for(const button of choices){
       const i=+button.dataset.theme;
-      button.setAttribute('aria-pressed',String(i===pinned||(i>=0&&i===second)));
-      button.classList.toggle('preview',i===index||(i>=0&&i===compare));
+      button.setAttribute('aria-pressed',String(i===pinned||i===second));
+      button.classList.toggle('preview',i===index||i===compare);
     }
     const key=index+':'+compare;
     if(key===showing)return;
@@ -419,94 +409,18 @@ function mountGraph({measure=false}={}){
     }
     if(common?.size)fitTitles(nodes.filter(n=>common.has(n.id)));
   }
-  // Two seconds of the whole graph, three per theme, then four for the coda.
-  function scoreStep(){
-    const time=score.elapsed%(6000+themes.length*3000);
-    return Math.min(themes.length,Math.floor((time-2000)/3000));
-  }
-  function drawScore(current){
-    step=current;
-    const manual=score.manual,final=!manual&&current===themes.length;
-    const entered=manual?[...manual].map(i=>pathsByTheme[i]):pathsByTheme.slice(0,current+1);
-    const label=manual?[...manual].map(i=>choices[i+1].textContent).join(' · ')
-      :current>=0&&!final?choices[current+1].textContent:'';
-    movement.textContent=label||'Structures';
-    structures.title=manual?t('重新播放','Replay'):t('点选母题，自由叠加','Select themes to combine them');
-    structures.classList.toggle('manual',!!manual);
-    for(const button of choices){
-      const i=+button.dataset.theme;
-      button.setAttribute('aria-pressed',String(!!manual?.has(i)));
-      button.classList.toggle('preview',!manual&&i>=0&&(final||i===current));
-      button.classList.toggle('played',!manual&&i>=0&&i<current);
-    }
-    // Manual comparisons show only titles shared by every selected theme
-    // and their direct links. Playback still accumulates earlier voices.
-    const comparing=manual?.size>1;
-    root.classList.toggle('comparing',comparing);
-    for(const n of nodes){
-      const hits=entered.filter(path=>path.has(n.id)).length;
-      if(comparing){
-        n.live=hits===manual.size;
-        n.el.dataset.voice=n.live?'joint':'';
-        continue;
-      }
-      n.live=manual||final?hits>0:!!pathsByTheme[current]?.has(n.id);
-      n.heard=hits>0;
-      const joint=n.live&&!manual&&(final?hits>=3:pathsByTheme[current-1]?.has(n.id));
-      n.el.dataset.voice=joint?'joint':n.live?'live':hits?'echo':'';
-    }
-    for(const {a,b,line} of edges){
-      if(comparing){
-        line.dataset.voice=a.live||b.live?'live':'';
-        continue;
-      }
-      const internal=manual||final?entered.some(path=>path.has(a.id)&&path.has(b.id)):a.live&&b.live;
-      const bridge=a.heard&&b.heard&&(a.live||b.live);
-      line.dataset.voice=internal?'live':bridge?'bridge':a.heard&&b.heard?'echo':'';
-    }
-  }
   function remember(){
     const snapshot={width:atlas.clientWidth,height:atlas.clientHeight,compact:atlas.classList.contains('compact'),
-      W,H,x,y,fit,scale,paused,clock,shuffle,pinned,second,score,corners,points:nodes.map(({x,y})=>({x,y})),bends:edges.map(e=>e.bend)};
+      W,H,x,y,fit,scale,paused,clock,shuffle,pinned,second,corners,points:nodes.map(({x,y})=>({x,y})),bends:edges.map(e=>e.bend)};
     graphViews.delete(graphKey);
     graphViews.set(graphKey,snapshot);
     if(graphViews.size>32)graphViews.delete(graphViews.keys().next().value);
-  }
-  function changeMode(hash){
-    if(location.hash===hash)return;
-    remember();
-    graphKey=nextGraphKey();
-    history.pushState({from:location.hash,graphKey},'',hash);
-    readingNav.querySelector('[data-back]').disabled=false;
-  }
-  function startScore(saved){
-    changeMode('#structures');
-    pinned=second=-1;
-    showTheme();
-    score=saved??{elapsed:paused?2000:0,manual:null};
-    root.classList.add('structures');
-    paint();
-    structures.setAttribute('aria-pressed','true');
-    drawScore(scoreStep());
-  }
-  function stopScore(){
-    if(!score)return;
-    changeMode('#the-fugue');
-    score=null;
-    root.classList.remove('structures','comparing');
-    paint();
-    structures.setAttribute('aria-pressed','false');
-    structures.classList.remove('manual');
-    structures.removeAttribute('title');
-    for(const button of choices)button.classList.remove('played');
-    showTheme(-1);
   }
   function setOpen(open){
     rail.classList.toggle('open',open);
     toggle.setAttribute('aria-expanded',String(open));
   }
   function reset(){
-    stopScore();
     pinned=second=-1;
     showTheme();
     if(shuffle){shuffle=0;layout()}
@@ -522,19 +436,11 @@ function mountGraph({measure=false}={}){
     };
   }
   on(toggle,'click',()=>setOpen(!rail.classList.contains('open')));
-  on(structures,'click',()=>{
-    if(score&&!score.manual)stopScore();
-    else startScore();
-    if(rail.classList.contains('open')){
-      setOpen(false);
-      toggle.focus({preventScroll:true});
-    }
-  });
   on(document,'pointerdown',e=>{
     if(!rail.contains(e.target)&&!toggle.contains(e.target))setOpen(false);
   });
   function preview(id){
-    if(id>=0&&pinned>=0&&id!==pinned)showTheme(pinned,id);
+    if(pinned>=0&&id!==pinned)showTheme(pinned,id);
     else showTheme(id);
   }
   for(const button of choices){
@@ -546,19 +452,10 @@ function mountGraph({measure=false}={}){
     on(button,'focus',()=>{if(button.matches(':focus-visible'))preview(id)});
     on(button,'blur',()=>showTheme());
     on(button,'click',()=>{
-      if(id===-1)reset();
-      else if(score){
-        const layer=score.manual??=new Set();
-        if(layer.has(id))layer.delete(id);
-        else layer.add(id);
-        drawScore(step);
-      }
-      else{
-        if(id===pinned){pinned=second;second=-1}
-        else if(pinned<0)pinned=id;
-        else second=id===second?-1:id;
-        showTheme();
-      }
+      if(id===pinned){pinned=second;second=-1}
+      else if(pinned<0)pinned=id;
+      else second=id===second?-1:id;
+      showTheme();
       if(rail.classList.contains('open')){
         setOpen(false);
         toggle.focus({preventScroll:true});
@@ -570,11 +467,7 @@ function mountGraph({measure=false}={}){
     if(rail.classList.contains('open')){
       setOpen(false);
       toggle.focus();
-    }else if(score){
-      if(history.state?.from==='#the-fugue')history.back();
-      else stopScore();
-    }
-    else if(pinned!==-1||root.classList.contains('themed')){
+    }else if(pinned!==-1||root.classList.contains('themed')){
       pinned=second=-1;
       showTheme();
     }else return;
@@ -657,7 +550,6 @@ function mountGraph({measure=false}={}){
   on(reduced,'change',()=>run(reduced.matches));
 
   layout(saved);
-  if(location.hash==='#structures')startScore(saved?.score);
   run(paused);
 
   let size=atlas.clientWidth+'x'+atlas.clientHeight;

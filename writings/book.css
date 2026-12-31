@@ -24,21 +24,23 @@ button{border:none;background:none;padding:0;font:inherit}
 h1:focus{outline:none}
 h1,h2,p{margin:0}
 svg{height:1.13em;width:1.13em;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
-/* Keep the same columns across editions, including when a story adds a scrollbar. */
 .bar{height:var(--reading-bar);display:flex;align-items:center;
   font:14px/1.35 Arial,var(--sans);color:var(--muted);white-space:nowrap}
 .bar a,.bar button{display:flex;align-items:center;gap:6px;height:40px}
 .reading-nav{
   position:fixed;inset:var(--masthead) 0 auto;z-index:6;
-  padding-inline:var(--page-inset);gap:clamp(10px,1.3vw,22px);
+  justify-content:flex-start;padding-inline:var(--page-inset);gap:clamp(18px,2.2vw,34px);
   pointer-events:none;
 }
 .reading-nav>*{pointer-events:auto}
+body:has(#view > .prelude) .reading-nav [data-prelude],
+body:has(#view > .fugue) .reading-nav .graph-link{display:none}
 .reading-nav .graph-link{font:italic 17px/1 var(--latin)}
-.reading-nav [data-prelude]{min-width:10em}
-.reading-nav .language{width:32px;justify-content:center}
-.reading-nav .read-one{min-width:6em}
-.reading-nav [data-back]{width:4em}
+/* Reserve space for the longer labels only while calculating the graph layout. */
+.reading-nav.measuring [data-back]{min-width:4em}
+.reading-nav.measuring [data-prelude]{min-width:10em}
+.reading-nav.measuring .language{min-width:1.5em}
+.reading-nav.measuring .read-one{min-width:6em}
 .reading-nav button:disabled{opacity:.42;cursor:default;color:inherit}
 .reading-nav.scrolled{
   background:color-mix(in srgb,var(--paper) 94%,transparent);
@@ -148,19 +150,21 @@ article h1{text-align:center;letter-spacing:.14em;padding-left:.14em;font-size:v
   .prose{font-size:17px;line-height:1.95}
 }
 @media(max-width:530px){
-  .reading-nav{gap:clamp(4px,1.6vw,8px)}
+  .reading-nav{gap:clamp(13px,calc(10vw - 22px),22px)}
+  /* Extend the touch targets without changing the visible spacing. */
+  .reading-nav>*{position:relative}
+  .reading-nav>*::after{content:"";position:absolute;inset:0 -6px}
   .reading-nav .graph-link{font-size:16px}
-  .reading-nav [data-prelude]{min-width:0;margin-right:auto;margin-left:6px}
-  .reading-nav :is(.language,.read-one,[data-back]){min-width:0;width:clamp(29px,8.5vw,40px);justify-content:center}
+  .reading-nav .language{min-width:18px;justify-content:center}
   .reading-nav :is(.read-one,[data-back]){font-size:16px}
   .reading-nav :is(.read-one,[data-back]) span{display:none}
 }
 @media(max-width:400px){
-  .reading-nav{gap:4px;padding-right:3vw}
+  .reading-nav{padding-right:3vw}
 }
 @media(max-width:370px){
   .reading-nav .graph-link svg{display:none}
-  .reading-nav [data-prelude]{font-size:12px;margin-left:4px}
+  .reading-nav [data-prelude]{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .dock{display:none}
