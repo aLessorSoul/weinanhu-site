@@ -62,6 +62,8 @@ function setEdition(chapter){
   works=[...entries.filter(w=>!groupOf.has(w.id)),...volumes];
   lookup=new Map(works.map(w=>[w.id,w]));
   for(const a of document.querySelectorAll('[data-entry]')){
+    // Enter English through the excerpts. Once in English, the title opens the map.
+    if(a.dataset.entry==='en')a.hash=english?'the-fugue':'';
     if(a.dataset.entry===t('zh','en'))a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   }
